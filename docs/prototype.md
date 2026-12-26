@@ -1,6 +1,6 @@
 # How the ANTIC-II prototype works
 
-The first integration used a local H.E.R.O. package. The public source tree contains the rendering mechanisms and a synthetic test cartridge. The game and art stay private.
+The first integration used [H.E.R.O.](../examples/hero/README.md). The example includes the graphics package and replacement artwork. Supply the cartridge locally.
 
 ## Display and scale
 

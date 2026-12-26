@@ -1,0 +1,248 @@
+{
+  "manifest": {
+    "format": "draft-0.1",
+    "id": "local.hero",
+    "target": "atari800",
+    "requires": [
+      "ram.u8",
+      "backdrop"
+    ],
+    "sha256": "43688ed4196d2995e1d4807b3eebb0abcd590639b1c7ae9b3f12a63f14d66798",
+    "slots": [
+      "gallery.entrance",
+      "gallery.deep"
+    ]
+  },
+  "profile": {
+    "observations": [
+      {
+        "id": "room",
+        "kind": "ram.u8",
+        "address": 34,
+        "at": "frame_end"
+      }
+    ],
+    "rules": [
+      {
+        "when": {
+          "room": 0
+        },
+        "emit": "gallery.entrance"
+      },
+      {
+        "when": {
+          "room": {
+            "min": 1,
+            "max": 255
+          }
+        },
+        "emit": "gallery.deep"
+      }
+    ],
+    "fallback": "original",
+    "poses": [
+      {
+        "channel": 0,
+        "source": 41607,
+        "id": "rescuer.right.flight.2"
+      },
+      {
+        "channel": 0,
+        "source": 41661,
+        "id": "rescuer.right.flight.0"
+      },
+      {
+        "channel": 0,
+        "source": 41634,
+        "id": "rescuer.right.flight.1"
+      },
+      {
+        "channel": 0,
+        "source": 12477,
+        "id": "rescuer.left.flight.0"
+      },
+      {
+        "channel": 0,
+        "source": 12450,
+        "id": "rescuer.left.flight.1"
+      },
+      {
+        "channel": 0,
+        "source": 12423,
+        "id": "rescuer.left.flight.2"
+      },
+      {
+        "channel": 0,
+        "source": 12288,
+        "id": "rescuer.left.walk.0"
+      },
+      {
+        "channel": 0,
+        "source": 12315,
+        "id": "rescuer.left.walk.1"
+      },
+      {
+        "channel": 0,
+        "source": 12342,
+        "id": "rescuer.left.walk.2"
+      },
+      {
+        "channel": 0,
+        "source": 12369,
+        "id": "rescuer.left.walk.3"
+      },
+      {
+        "channel": 0,
+        "source": 12396,
+        "id": "rescuer.left.walk.4"
+      },
+      {
+        "channel": 0,
+        "source": 12504,
+        "id": "rescuer.left.stand"
+      },
+      {
+        "channel": 0,
+        "source": 41472,
+        "id": "rescuer.right.walk.0"
+      },
+      {
+        "channel": 0,
+        "source": 41499,
+        "id": "rescuer.right.walk.1"
+      },
+      {
+        "channel": 0,
+        "source": 41526,
+        "id": "rescuer.right.walk.2"
+      },
+      {
+        "channel": 0,
+        "source": 41553,
+        "id": "rescuer.right.walk.3"
+      },
+      {
+        "channel": 0,
+        "source": 41580,
+        "id": "rescuer.right.walk.4"
+      },
+      {
+        "channel": 0,
+        "source": 41688,
+        "id": "rescuer.right.stand"
+      },
+      {
+        "channel": 0,
+        "source": 41717,
+        "id": "rescuer.right.hit"
+      }
+    ]
+  },
+  "art": {
+    "gallery.entrance": {
+      "file": "gallery.png",
+      "gain": 256
+    },
+    "gallery.deep": {
+      "file": "gallery-deep.png",
+      "gain": 210
+    }
+  },
+  "sprites": {
+    "rescuer.right.flight.2": {
+      "cell": 0,
+      "phase": 2,
+      "mirror": false
+    },
+    "rescuer.right.flight.0": {
+      "cell": 0,
+      "phase": 0,
+      "mirror": false
+    },
+    "rescuer.right.flight.1": {
+      "cell": 0,
+      "phase": 1,
+      "mirror": false
+    },
+    "rescuer.left.flight.0": {
+      "cell": 0,
+      "phase": 0,
+      "mirror": true
+    },
+    "rescuer.left.flight.1": {
+      "cell": 0,
+      "phase": 1,
+      "mirror": true
+    },
+    "rescuer.left.flight.2": {
+      "cell": 0,
+      "phase": 2,
+      "mirror": true
+    },
+    "rescuer.left.walk.0": {
+      "cell": 1,
+      "phase": 0,
+      "mirror": true
+    },
+    "rescuer.left.walk.1": {
+      "cell": 3,
+      "phase": 1,
+      "mirror": true
+    },
+    "rescuer.left.walk.2": {
+      "cell": 2,
+      "phase": 2,
+      "mirror": true
+    },
+    "rescuer.left.walk.3": {
+      "cell": 3,
+      "phase": 0,
+      "mirror": true
+    },
+    "rescuer.left.walk.4": {
+      "cell": 2,
+      "phase": 1,
+      "mirror": true
+    },
+    "rescuer.left.stand": {
+      "cell": 1,
+      "phase": 2,
+      "mirror": true
+    },
+    "rescuer.right.walk.0": {
+      "cell": 1,
+      "phase": 0,
+      "mirror": false
+    },
+    "rescuer.right.walk.1": {
+      "cell": 3,
+      "phase": 1,
+      "mirror": false
+    },
+    "rescuer.right.walk.2": {
+      "cell": 2,
+      "phase": 2,
+      "mirror": false
+    },
+    "rescuer.right.walk.3": {
+      "cell": 3,
+      "phase": 0,
+      "mirror": false
+    },
+    "rescuer.right.walk.4": {
+      "cell": 2,
+      "phase": 1,
+      "mirror": false
+    },
+    "rescuer.right.stand": {
+      "cell": 1,
+      "phase": 2,
+      "mirror": false
+    },
+    "rescuer.right.hit": {
+      "cell": 1,
+      "phase": 2,
+      "mirror": false
+    }
+  }
+}

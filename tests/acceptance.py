@@ -17,6 +17,8 @@ with tempfile.TemporaryDirectory(prefix='studio-accept-') as name:
     run('bash','test.sh')
     python('adapters/atari800/bootstrap.py')
     original=fingerprints()
+    python('studio/run.py','--package','examples/hero','--check')
+    print('PASS H.E.R.O. artwork package without a cartridge',flush=True)
     python('tests/probe.py')
     if '--hero' in sys.argv:
         shutil.copytree(root/'games/hero',clean/'games/hero')

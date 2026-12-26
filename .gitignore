@@ -38,3 +38,4 @@ __pycache__/
 .env.*
 *.pem
 *.key
+!/examples/hero/art/hero.a2p

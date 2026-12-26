@@ -4,7 +4,7 @@
 
 A800 Remake Studio lets you replace graphics in Atari 8-bit cartridge games while the original 6502 program runs in Atari800. Describe how to recognize a tile or sprite, supply a PNG, and compare the result against a captured frame. The emulator keeps running the game’s movement, scoring and collision logic.
 
-[Installation](#installation) · [Run the demo](examples/probe/README.md) · [Create a package](USER.AGENTS.md) · [Layer reference](docs/scene4.md) · [IDE roadmap](docs/ide.md) · [Changelog](CHANGELOG.md)
+[Installation](#installation) · [H.E.R.O. case study](examples/hero/README.md) · [Run the demo](examples/probe/README.md) · [Create a package](USER.AGENTS.md) · [Layer reference](docs/scene4.md) · [IDE roadmap](docs/ide.md) · [Changelog](CHANGELOG.md)
 
 ## Installation
 
@@ -81,6 +81,32 @@ A matching package supplies its cartridge type. For a raw image without a packag
 | Missing `build/atari800` or `build/replay` | Run the bootstrap command from step 2 and check the first compiler error. |
 | `No matching package. Native raster.` | Verify the package directory and cartridge revision with `python3 -B studio/run.py --rom "local/my-game.rom" --check`. |
 
+## Proof of concept — Remaking H.E.R.O.
+
+The original 6502 program still decides where the rescuer can fly, when dynamite explodes and which walls disappear. A800 Remake Studio observes those events and draws the mine and its inhabitants using replacement artwork by **pkroliszewski**.
+
+| Original 8-bit graphics | Enhanced with ANTIC-II |
+| --- | --- |
+| [![Original H.E.R.O. mine entrance](examples/hero/media/original.png)](examples/hero/media/original.png) | [![Enhanced mine entrance at the same instant](examples/hero/media/enhanced.png)](examples/hero/media/enhanced.png) |
+
+### Level 1 gameplay
+
+![H.E.R.O. running with replacement artwork](examples/hero/media/level-1.gif)
+
+[Read the full case study](examples/hero/README.md) to see how room detection, destructible walls and Player/Missile animation work together.
+
+After [building Studio](#installation), place your 16 KiB cartridge at **`local/hero.rom`** relative to the repository root. The ROM is excluded from Git. The supported file has this SHA-256 digest.
+
+```text
+43688ed4196d2995e1d4807b3eebb0abcd590639b1c7ae9b3f12a63f14d66798
+```
+
+```bash
+./examples/hero/run.sh
+```
+
+Press **F4** to start and **Ctrl+F5** to compare graphics during play.
+
 ## How it works
 
 ```mermaid
@@ -102,7 +128,7 @@ The launcher selects an ARS1 package by the SHA-256 digest of the cartridge. A p
 - **scene4** supports character maps, neighborhood rules, palette variants, animated textures and Player/Missile atlases. Package authors identify the relevant memory locations and masks.
 - **bands4** contains specialized terrain and lighting logic from the first prototype. It still assumes a particular screen layout.
 
-The public release includes the CLI, source code and synthetic examples. The H.E.R.O. and Montezuma’s Revenge packages, game ROMs and private artwork stay local. The [web IDE](docs/ide.md) and [diagnostics API](docs/diagnostics-api.md) are proposals. No AI service is required.
+The public release includes the CLI, source code, synthetic examples and the H.E.R.O. graphics package. Game ROMs and the Montezuma’s Revenge package stay local. The [web IDE](docs/ide.md) and [diagnostics API](docs/diagnostics-api.md) are proposals. No AI service is required.
 
 ## Explore the project
 
