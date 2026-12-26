@@ -1,4 +1,9 @@
-<h1 align="center"><img src="docs/assets/a800.svg" width="48" height="48" align="absmiddle" alt=""> A800 Remake Studio</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/on-dark.svg">
+    <img src="docs/assets/on-light.svg" width="520" alt="A800 Remake Studio">
+  </picture>
+</h1>
 
 <p align="center"><strong>The games you remember. The way you imagined them.</strong></p>
 
