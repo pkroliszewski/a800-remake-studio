@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="title">
+  <title id="title">A800 pixel monogram</title>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="#101c2b" stroke="#416077" stroke-width="2"/>
+  <path fill="#ffe395" d="M24 10h16v6H24z"/>
+  <path fill="#ffac59" d="M18 16h28v6H18z"/>
+  <path fill="#ff735b" d="M14 22h12v8H14zm24 0h12v8H38z"/>
+  <path fill="#f35a76" d="M14 30h36v7H14z"/>
+  <path fill="#66e5ce" d="M10 37h12v8H10zm32 0h12v8H42z"/>
+  <path fill="#46bde8" d="M10 45h12v8H10zm32 0h12v8H42z"/>
+</svg>

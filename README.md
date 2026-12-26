@@ -1,14 +1,24 @@
-# A800 Remake Studio
+<h1 align="center"><img src="docs/assets/a800.svg" width="48" height="48" align="absmiddle" alt=""> A800 Remake Studio</h1>
 
-**0.1.0 · Developer Preview · macOS on Apple Silicon**
+<p align="center"><strong>The games you remember. The way you imagined them.</strong></p>
 
-A800 Remake Studio lets you replace graphics in Atari 8-bit cartridge games while the original 6502 program runs in Atari800. Describe how to recognize a tile or sprite, supply a PNG, and compare the result against a captured frame. The emulator keeps running the game’s movement, scoring and collision logic.
+<p align="center">
+  <a href="examples/hero/README.md"><img src="examples/hero/media/level-1.gif" width="840" alt="H.E.R.O. Level 1 — the rescuer blasts through a wall and descends into the mine"></a>
+</p>
 
-[Installation](#installation) · [H.E.R.O. case study](examples/hero/README.md) · [Run the demo](examples/probe/README.md) · [Create a package](USER.AGENTS.md) · [Layer reference](docs/scene4.md) · [IDE roadmap](docs/ide.md) · [Changelog](CHANGELOG.md)
+| Original 8-bit graphics | Enhanced with ANTIC-II |
+| --- | --- |
+| [![Original H.E.R.O. mine entrance](examples/hero/media/original.png)](examples/hero/media/original.png) | [![Enhanced mine entrance at the same instant](examples/hero/media/enhanced.png)](examples/hero/media/enhanced.png) |
+
+Atari800 runs the original 6502 game code, which still controls movement, timing and collisions. A800 Remake Studio reads the game’s memory and graphics data to identify the room, terrain and sprites. ANTIC-II draws replacement artwork at four times the original width and height, as shown in [H.E.R.O.](examples/hero/README.md) with artwork by **pkroliszewski**.
+
+<p align="center">
+  <strong><a href="#installation">Install</a> &nbsp;·&nbsp; <a href="#documentation">Documentation</a> &nbsp;·&nbsp; <a href="#support">Support</a></strong>
+</p>
 
 ## Installation
 
-The Developer Preview builds from source on **macOS with Apple Silicon**. It runs from the cloned folder. The build writes executables to `build/`, so you can keep the installation in your home directory.
+The **0.1.0 Developer Preview** builds from source on **macOS with Apple Silicon**. It runs from the cloned folder. The build writes executables to `build/`, so you can keep the installation in your home directory.
 
 ### 1. Install the prerequisites
 
@@ -73,7 +83,9 @@ python3 -B studio/run.py --rom "local/my-game.rom"
 
 A matching package supplies its cartridge type. For a raw image without a package, specify the correct Atari800 type if prompted. For example, a standard 16 KiB cartridge uses `-cart-type 2`. See the [package authoring guide](USER.AGENTS.md) to start your own graphics pack.
 
-### Troubleshooting
+## Support
+
+If these checks don’t solve the problem, [open a GitHub issue](https://github.com/pkroliszewski/a800-remake-studio/issues). Include your macOS version, the command you ran and the first error message. Keep ROMs, memory dumps and private assets out of reports.
 
 | Symptom | What to check |
 | --- | --- |
@@ -82,16 +94,6 @@ A matching package supplies its cartridge type. For a raw image without a packag
 | `No matching package. Native raster.` | Verify the package directory and cartridge revision with `python3 -B studio/run.py --rom "local/my-game.rom" --check`. |
 
 ## Proof of concept — Remaking H.E.R.O.
-
-The original 6502 program still decides where the rescuer can fly, when dynamite explodes and which walls disappear. A800 Remake Studio observes those events and draws the mine and its inhabitants using replacement artwork by **pkroliszewski**.
-
-| Original 8-bit graphics | Enhanced with ANTIC-II |
-| --- | --- |
-| [![Original H.E.R.O. mine entrance](examples/hero/media/original.png)](examples/hero/media/original.png) | [![Enhanced mine entrance at the same instant](examples/hero/media/enhanced.png)](examples/hero/media/enhanced.png) |
-
-### Level 1 gameplay
-
-![H.E.R.O. running with replacement artwork](examples/hero/media/level-1.gif)
 
 [Read the full case study](examples/hero/README.md) to see how room detection, destructible walls and Player/Missile animation work together.
 
@@ -130,10 +132,13 @@ The launcher selects an ARS1 package by the SHA-256 digest of the cartridge. A p
 
 The public release includes the CLI, source code, synthetic examples and the H.E.R.O. graphics package. Game ROMs and the Montezuma’s Revenge package stay local. The [web IDE](docs/ide.md) and [diagnostics API](docs/diagnostics-api.md) are proposals. No AI service is required.
 
-## Explore the project
+## Documentation
 
 | Task | Start here |
 | --- | --- |
+| Create a graphics package | [Authoring guide](USER.AGENTS.md) and [layer reference](docs/scene4.md) |
+| Try an example | [H.E.R.O. case study](examples/hero/README.md) and [6502 probe](examples/probe/README.md) |
+| Follow development | [IDE roadmap](docs/ide.md) and [changelog](CHANGELOG.md) |
 | Capture and replay a frame | [Developer guide](docs/getting-started.md) |
 | Trace a rendered frame | [Architecture](docs/architecture.md) and [prototype notes](docs/prototype.md) |
 | Work on the emulator | [Adapter](adapters/atari800/README.md), [core](core/README.md), [renderer](renderer/README.md) |
