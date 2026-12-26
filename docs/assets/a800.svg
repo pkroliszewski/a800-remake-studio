@@ -1,10 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="title">
-  <title id="title">A800 pixel monogram</title>
-  <rect x="1" y="1" width="62" height="62" rx="13" fill="#101c2b" stroke="#416077" stroke-width="2"/>
-  <path fill="#ffe395" d="M24 10h16v6H24z"/>
-  <path fill="#ffac59" d="M18 16h28v6H18z"/>
-  <path fill="#ff735b" d="M14 22h12v8H14zm24 0h12v8H38z"/>
-  <path fill="#f35a76" d="M14 30h36v7H14z"/>
-  <path fill="#66e5ce" d="M10 37h12v8H10zm32 0h12v8H42z"/>
-  <path fill="#46bde8" d="M10 45h12v8H10zm32 0h12v8H42z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 300 300" width="300" height="300" color="#fff6e3"><title>A800 Remake Studio</title><rect x="10" y="0" width="300" height="300" rx="46" fill="#070c24"/><g transform="translate(-8 -40) scale(1 1.18)"><path fill="#cb1050" d="M37 219h13v11H37z M52 208h15v6h14v-9h72Q173 205 192 185L255 127 191 205Q174 228 147 228H67v-10H52Z"/>
+<path fill="#f43129" d="M37 194h11v11H37z M81 198h10v-9h62Q171 189 188 171L235 127H255L192 193Q174 212 150 212H81Z"/>
+<path fill="#ff7717" d="M66 188h15v10H66z M81 177h19v-5h49Q168 172 182 158L219 127H242L190 179Q173 196 150 196H91v-8H81Z"/>
+<path fill="#ffca08" d="M50 171h11v10H50z M99 167h51Q165 167 176 156L204 127H224L187 165Q172 181 150 181H99Z"/><path fill="#fff6e3" d="M204 127L240 88Q241 87 243 87H292Q294 87 294 89L303 228H263Q260 228 260 225L258 205H205L188 225Q186 228 181 228H146Q170 226 185 207L255 127 255 144 228 175H259L255 127Z"/></g></svg>

@@ -13,8 +13,29 @@
 Atari800 runs the original 6502 game code, which still controls movement, timing and collisions. A800 Remake Studio reads the game’s memory and graphics data to identify the room, terrain and sprites. ANTIC-II draws replacement artwork at four times the original width and height, as shown in [H.E.R.O.](examples/hero/README.md) with artwork by **pkroliszewski**.
 
 <p align="center">
-  <strong><a href="#installation">Install</a> &nbsp;·&nbsp; <a href="#documentation">Documentation</a> &nbsp;·&nbsp; <a href="#support">Support</a></strong>
+  <strong><a href="#installation">Install</a> &nbsp;·&nbsp; <a href="#try-hero">Try H.E.R.O.</a> &nbsp;·&nbsp; <a href="#documentation">Documentation</a> &nbsp;·&nbsp; <a href="#troubleshooting">Support</a> &nbsp;·&nbsp; <a href="#contribute">Contribute</a> &nbsp;·&nbsp; <a href="#sponsor">💗 Sponsor</a></strong>
 </p>
+
+<a id="sponsor"></a>
+
+<h2 align="center">Sponsor A800 Remake Studio</h2>
+
+<p align="center">
+  Our goal is <strong>$250/month</strong> to build and test a native <strong>Windows</strong> version.<br>
+  The <strong>first 25 unique sponsors</strong> earn permanent Founding Sponsor recognition.<br>
+  Both one-time and monthly gifts count. We publish names only with permission.
+</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/pkroliszewski/"><img src="docs/assets/github-sponsors.svg" width="172" height="32" alt="Sponsor on GitHub"></a><br>
+  <a href="SPONSORS.md">Sponsors Hall of Fame</a>
+</p>
+
+<p align="center">A800 Remake Studio is free and open source. Everyone gets the same features, downloads and game packages.</p>
+
+## In development
+
+We’re testing a second graphics package with Montezuma’s Revenge. It’s a private prototype for now. We’ll share what we learn about tile edges, animated enemies and lighting as the work progresses.
 
 ## Installation
 
@@ -58,16 +79,58 @@ python3 -B tests/probe.py
 
 This headless test generates a small 6502 program and a graphics package. Look for `PASS native without packages, identical original, scene replay`. To repeat the entire build and test in a disposable directory, run `python3 -B tests/acceptance.py`.
 
-### 4. Launch the demo
+Choose [H.E.R.O.](#try-hero) if you have the cartridge image, or [run the technical demo](#run-the-built-in-demo-without-a-game-rom) without one.
+
+<a id="try-hero"></a>
+
+## Proof of concept — Remaking H.E.R.O.
+
+[Read the full case study](examples/hero/README.md) to see how room detection, destructible walls and Player/Missile animation work together.
+
+Use your own **16 KiB** H.E.R.O. cartridge image that you are authorized to use. The game ROM is excluded from Git. Create a local directory first.
+
+```bash
+mkdir -p local
+```
+
+Copy the image to **`local/hero.rom`** in the repository, then check its SHA-256 digest.
+
+```bash
+shasum -a 256 local/hero.rom
+```
+
+Compare the result with the supported digest in the [package manifest](examples/hero/manifest.json).
+
+```text
+43688ed4196d2995e1d4807b3eebb0abcd590639b1c7ae9b3f12a63f14d66798
+```
+
+If the digest matches, launch the game.
+
+```bash
+./examples/hero/run.sh
+```
+
+Press **F4** to start, move with the **arrow keys** and fire with **Space**. Use **Ctrl+F5** to compare graphics during play. [Change the controls](#keyboard-controls).
+
+## Run the built-in demo without a game ROM
+
+This technical test generates its own cartridge. Run both commands the first time.
 
 ```bash
 python3 -B examples/probe/create.py build/demo
 python3 -B studio/run.py --games build/demo/games --rom build/demo/probe.rom -xl-rev altirra -basic-rev altirra -pal
 ```
 
-You should see a teal square and a second square alternating between two colors. The probe demonstrates RAM and CPU observations, layer order and animation. It needs no commercial game files. On subsequent launches, run just the second command.
+You should see a teal square and a second square alternating between two colors. The probe demonstrates RAM and CPU observations, layer order and animation. On subsequent launches, run just the second command.
 
-### 5. Try your own cartridge
+You can also validate the H.E.R.O. package without a cartridge. This checks the package and artwork without starting the game.
+
+```bash
+python3 -B studio/run.py --package examples/hero --check
+```
+
+## Try your own cartridge
 
 Create the local directories and place a cartridge image you are authorized to use in `local/`. If you have a matching ARS1 package, place it in `games/my-game/` with `manifest.json` directly inside that folder.
 
@@ -91,7 +154,7 @@ To remap the keys, press **F1** → **Controller Configuration**. Set **Port 1**
 
 Upgrading from an earlier build? Studio keeps your saved bindings. Use the same menu to switch from the numeric keypad and right Ctrl to arrows and Space.
 
-## Support
+## Troubleshooting
 
 If these checks don’t solve the problem, [open a GitHub issue](https://github.com/pkroliszewski/a800-remake-studio/issues). Include your macOS version, the command you ran and the first error message. Keep ROMs, memory dumps and private assets out of reports.
 
@@ -100,22 +163,6 @@ If these checks don’t solve the problem, [open a GitHub issue](https://github.
 | `pkg-config` cannot find a dependency | Run `pkg-config --modversion sdl2 libpng` and check the Homebrew prefix from step 1. |
 | Missing `build/atari800` or `build/replay` | Run the bootstrap command from step 2 and check the first compiler error. |
 | `No matching package. Native raster.` | Verify the package directory and cartridge revision with `python3 -B studio/run.py --rom "local/my-game.rom" --check`. |
-
-## Proof of concept — Remaking H.E.R.O.
-
-[Read the full case study](examples/hero/README.md) to see how room detection, destructible walls and Player/Missile animation work together.
-
-After [building Studio](#installation), place your 16 KiB cartridge at **`local/hero.rom`** relative to the repository root. The ROM is excluded from Git. The supported file has this SHA-256 digest.
-
-```text
-43688ed4196d2995e1d4807b3eebb0abcd590639b1c7ae9b3f12a63f14d66798
-```
-
-```bash
-./examples/hero/run.sh
-```
-
-Press **F4** to start, move with the **arrow keys** and fire with **Space**. Use **Ctrl+F5** to compare graphics during play. [Change the controls](#keyboard-controls).
 
 ## How it works
 
@@ -153,6 +200,10 @@ The public release includes the CLI, source code, synthetic examples and the H.E
 | Validate data or run tools | [Packages](packages/README.md), [CLI](studio/README.md), [tests](tests/README.md) |
 | Understand the design history | [Package design](docs/packages.md) and [migration](docs/migration.md) |
 | Contribute with an agent | [Contributor instructions](AGENTS.md) |
+
+## Contribute
+
+[Report installation bugs](https://github.com/pkroliszewski/a800-remake-studio/issues) or open a pull request with documentation fixes. See the [contribution guide](CONTRIBUTING.md) for clean installation tests, bug reports and graphics packages.
 
 ## License
 
