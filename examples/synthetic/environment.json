@@ -1,0 +1,11 @@
+{
+  "size": [8, 4], "flashPercent": 75,
+  "materials": {
+    "clay": {"knownMin": 2, "majorityMin": 6, "coverage": [20, 64], "cluster": 1, "ambient": 12, "floorBoost": 8, "limit": 200},
+    "ice": {"knownMin": 3, "majorityMin": 7, "coverage": [24, 60], "cluster": 2, "ambient": 20, "floorBoost": 0, "limit": 180}
+  },
+  "regions": [
+    {"rows": [0, 1], "palette": [1], "material": "clay", "lightSource": 1},
+    {"rows": [2, 4], "palette": [2, 3], "material": "ice", "lightSource": 0}
+  ]
+}

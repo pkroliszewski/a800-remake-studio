@@ -1,0 +1,70 @@
+{
+  "manifest": {
+    "format": "draft-0.1",
+    "id": "synthetic.gallery",
+    "target": "synthetic",
+    "requires": [
+      "ram.u8",
+      "fill"
+    ]
+  },
+  "profile": {
+    "observations": [
+      {
+        "id": "room",
+        "kind": "ram.u8",
+        "address": 512,
+        "at": "frame_end"
+      }
+    ],
+    "rules": [
+      {
+        "when": {
+          "room": 0
+        },
+        "emit": "gallery.entrance"
+      },
+      {
+        "when": {
+          "room": {
+            "min": 1,
+            "max": 255
+          }
+        },
+        "emit": "gallery.deep"
+      }
+    ],
+    "fallback": "original"
+  },
+  "art": {
+    "gallery.entrance": {
+      "fill": "#246574"
+    },
+    "gallery.deep": {
+      "fill": "#071C23"
+    }
+  },
+  "cases": [
+    {
+      "room": 0,
+      "expected": "gallery.entrance"
+    },
+    {
+      "room": 1,
+      "expected": "gallery.deep"
+    },
+    {
+      "room": 255,
+      "expected": "gallery.deep"
+    },
+    {
+      "room": null,
+      "expected": "original"
+    },
+    {
+      "room": 0,
+      "stale": true,
+      "expected": "original"
+    }
+  ]
+}
