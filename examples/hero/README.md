@@ -28,7 +28,7 @@ This silent clip was recorded from the cartridge’s built-in demonstration with
 ./examples/hero/run.sh
 ```
 
-The launcher selects the included package, PAL timing and Altirra system replacements. Press **F4** to start. Try **Ctrl+F5** for the original view and **Ctrl+F6** for bump mapping. On some Mac keyboards you may need Fn as well.
+The launcher selects the included package, PAL timing and Altirra system replacements. Press **F4** to start, move with the **arrow keys** and fire with **Space**. [Remap the controls](../../README.md#keyboard-controls) from the **F1** menu. Try **Ctrl+F5** for the original view and **Ctrl+F6** for bump mapping. On some Mac keyboards you may need Fn as well.
 
 ### Cartridge identity
 

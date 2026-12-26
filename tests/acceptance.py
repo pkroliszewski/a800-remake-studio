@@ -20,6 +20,12 @@ with tempfile.TemporaryDirectory(prefix='studio-accept-') as name:
     python('studio/run.py','--package','examples/hero','--check')
     print('PASS H.E.R.O. artwork package without a cartridge',flush=True)
     python('tests/probe.py')
+    # SDL2 keycodes for Keyboard 1 on the first port of a clean install.
+    config=(clean/'build/.atari800.cfg').read_text().splitlines()
+    for setting in ('PORT_0_MODE=1', '0_UP=1073741906', '0_DOWN=1073741905',
+                    '0_LEFT=1073741904', '0_RIGHT=1073741903', '0_TRIGGER=32'):
+        assert 'SDL2_JOY_'+setting in config, setting
+    print('PASS default joystick on arrow keys and Space',flush=True)
     if '--hero' in sys.argv:
         shutil.copytree(root/'games/hero',clean/'games/hero')
         (clean/'private').mkdir()

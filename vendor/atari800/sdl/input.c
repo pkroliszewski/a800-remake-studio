@@ -103,11 +103,7 @@ static char lpt_path[MAX_LPT_JOYSTICKS][FILENAME_MAX];
    Here the defaults if there is no keymap in the config file,
    in the order up, down, left, right, trigger */
 static int kbd_stick0[5] = {
-#if SDL2
-	SDLK_KP_8, SDLK_KP_5, SDLK_KP_4, SDLK_KP_6, SDLK_RCTRL
-#else
-	SDLK_KP8, SDLK_KP5, SDLK_KP4, SDLK_KP6, SDLK_RCTRL
-#endif
+	SDLK_UP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, SDLK_SPACE
 };
 static int kbd_stick1[5] = {
 	SDLK_w, SDLK_s, SDLK_a, SDLK_d, SDLK_LCTRL
@@ -2373,12 +2369,10 @@ int SDL_INPUT_Initialise(int *argc, char *argv[])
 				}
 			}
 		}
-		/* Apply smart defaults per port when not configured:
-		   Each port tries the next available host joystick, falling back to keyboard.
-		   Port 0: first joy -> Keyboard 1
-		   Port 1: next unused joy -> Keyboard 2 */
+		/* Studio defaults to the keyboard on port 1, even with a gamepad
+		   connected. Port 2 can use the first available gamepad. */
 		if (joy_port_mode[0] == JOY_MODE_UNDEFINED)
-			SDL_INPUT_SetPortMode(0, n_host_joys > 0 ? JOY_MODE_HOST_JOY : JOY_MODE_KBD0, 0);
+			SDL_INPUT_SetPortMode(0, JOY_MODE_KBD0, -1);
 		if (joy_port_mode[1] == JOY_MODE_UNDEFINED) {
 			int j = 0;
 			while (j < n_host_joys && j == joy_port_param[0])

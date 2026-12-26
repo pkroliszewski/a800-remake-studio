@@ -83,6 +83,14 @@ python3 -B studio/run.py --rom "local/my-game.rom"
 
 A matching package supplies its cartridge type. For a raw image without a package, specify the correct Atari800 type if prompted. For example, a standard 16 KiB cartridge uses `-cart-type 2`. See the [package authoring guide](USER.AGENTS.md) to start your own graphics pack.
 
+## Keyboard controls
+
+On a fresh install, **arrow keys** move the joystick on Port 1 and **Space** fires. Press **F4** for START (**Fn+F4** on some Macs).
+
+To remap the keys, press **F1** → **Controller Configuration**. Set **Port 1** to **Keyboard 1**, then open **configure details** directly below it. Select a direction or **Trigger** (fire) and press the new key. Return to the main menu and choose **Save Configuration**.
+
+Upgrading from an earlier build? Studio keeps your saved bindings. Use the same menu to switch from the numeric keypad and right Ctrl to arrows and Space.
+
 ## Support
 
 If these checks don’t solve the problem, [open a GitHub issue](https://github.com/pkroliszewski/a800-remake-studio/issues). Include your macOS version, the command you ran and the first error message. Keep ROMs, memory dumps and private assets out of reports.
@@ -107,7 +115,7 @@ After [building Studio](#installation), place your 16 KiB cartridge at **`local/
 ./examples/hero/run.sh
 ```
 
-Press **F4** to start and **Ctrl+F5** to compare graphics during play.
+Press **F4** to start, move with the **arrow keys** and fire with **Space**. Use **Ctrl+F5** to compare graphics during play. [Change the controls](#keyboard-controls).
 
 ## How it works
 
