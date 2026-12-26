@@ -6,8 +6,7 @@ with tempfile.TemporaryDirectory(prefix='studio-accept-') as name:
     clean=Path(name)
     for folder in ('core','adapters','examples','renderer','packages','studio','tests','vendor'):
         shutil.copytree(root/folder,clean/folder,ignore=shutil.ignore_patterns('__pycache__','*.o'))
-    for filename in ['run-hero.sh','test.sh']:
-        shutil.copyfile(root/filename,clean/filename)
+    shutil.copyfile(root/'test.sh',clean/'test.sh')
     def run(*cmd):
         subprocess.run(cmd,cwd=clean,check=True)
     def python(*args):

@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory(dir=root/'build') as temp:
     tmp=Path(temp)
     shutil.copyfile('private/atari.cfg',tmp/'test.cfg')
     env.update(ARS_WORK=str(tmp),HOME=str(tmp))
-    args=['bash','run-hero.sh','-nosound','-xl-rev','altirra','-basic-rev','altirra','-pal']
+    args=[sys.executable,'-B','studio/run.py','-nosound','-xl-rev','altirra','-basic-rev','altirra','-pal']
     if '--bump' in sys.argv:
         args.append('-antic2-bump')
     with subprocess.Popen(args,env=env) as process:
@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(dir=root/'build') as temp:
                         raise RuntimeError(f'missing capture {n}')
                     time.sleep(.1)
                 result=tmp/'offline.png'
-                subprocess.run(['bash','run-hero.sh','replay',path/'frame.arf',result],check=True)
+                subprocess.run([sys.executable,'-B','studio/run.py','--package','games/hero','--replay',path/'frame.arf',result],check=True)
                 if (path/'enhanced.png').read_bytes()!=result.read_bytes():
                     raise RuntimeError(f'frame {n} differs')
                 target=root/'captures'/('lit' if '--bump' in sys.argv else 'standard')/path.name

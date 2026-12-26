@@ -4,29 +4,82 @@
 
 A800 Remake Studio lets you replace graphics in Atari 8-bit cartridge games while the original 6502 program runs in Atari800. Describe how to recognize a tile or sprite, supply a PNG, and compare the result against a captured frame. The emulator keeps running the game’s movement, scoring and collision logic.
 
-[Run the demo](examples/probe/README.md) · [Create a package](USER.AGENTS.md) · [Layer reference](docs/scene4.md) · [IDE roadmap](docs/ide.md) · [Changelog](CHANGELOG.md)
+[Installation](#installation) · [Run the demo](examples/probe/README.md) · [Create a package](USER.AGENTS.md) · [Layer reference](docs/scene4.md) · [IDE roadmap](docs/ide.md) · [Changelog](CHANGELOG.md)
 
-## Build and test
+## Installation
 
-Install the Xcode Command Line Tools, Python 3.9 or later and Homebrew under `/opt/homebrew`. Run these commands from the repository root in Bash.
+The Developer Preview builds from source on **macOS with Apple Silicon**. It runs from the cloned folder. The build writes executables to `build/`, so you can keep the installation in your home directory.
+
+### 1. Install the prerequisites
+
+Open Terminal. If you have not installed the Xcode Command Line Tools, run the following command and finish the installer before continuing.
 
 ```bash
-brew install pkg-config libpng sdl2 lame readline
+xcode-select --install
+```
+
+Install [Homebrew](https://brew.sh/) if needed and follow its shell setup instructions. The build expects the Apple Silicon prefix `/opt/homebrew`. Use Python 3.9 or later.
+
+```bash
+uname -m
+brew --prefix
+brew install python pkg-config libpng sdl2 lame readline
+python3 --version
+```
+
+The first two commands should print `arm64` and `/opt/homebrew`. If they differ, check that Terminal is running natively and that the Apple Silicon Homebrew installation is on your PATH.
+
+### 2. Clone and build
+
+```bash
+git clone https://github.com/pkroliszewski/a800-remake-studio.git
+cd a800-remake-studio
 bash test.sh
 python3 -B adapters/atari800/bootstrap.py
+```
+
+Look for `Studio build OK`. You should now have `build/atari800`, `build/replay` and `build/inspect-frame`. Run the remaining commands from the repository root.
+
+### 3. Verify the installation
+
+```bash
 python3 -B tests/probe.py
 ```
 
-The headless test generates a small 6502 program and a graphics package. Look for `PASS native without packages, identical original, scene replay`. Use `python3 -B tests/acceptance.py` to repeat the build and tests in an isolated directory.
+This headless test generates a small 6502 program and a graphics package. Look for `PASS native without packages, identical original, scene replay`. To repeat the entire build and test in a disposable directory, run `python3 -B tests/acceptance.py`.
 
-## See it in a window
+### 4. Launch the demo
 
 ```bash
 python3 -B examples/probe/create.py build/demo
 python3 -B studio/run.py --games build/demo/games --rom build/demo/probe.rom -xl-rev altirra -basic-rev altirra -pal
 ```
 
-You should see a teal square and a second square alternating between two colors. The probe demonstrates RAM and CPU observations, layer order and animation. It needs no commercial game files.
+You should see a teal square and a second square alternating between two colors. The probe demonstrates RAM and CPU observations, layer order and animation. It needs no commercial game files. On subsequent launches, run just the second command.
+
+### 5. Try your own cartridge
+
+Create the local directories and place a cartridge image you are authorized to use in `local/`. If you have a matching ARS1 package, place it in `games/my-game/` with `manifest.json` directly inside that folder.
+
+```bash
+mkdir -p local games
+```
+
+Replace the example filename with your own, then launch Studio.
+
+```bash
+python3 -B studio/run.py --rom "local/my-game.rom"
+```
+
+A matching package supplies its cartridge type. For a raw image without a package, specify the correct Atari800 type if prompted. For example, a standard 16 KiB cartridge uses `-cart-type 2`. See the [package authoring guide](USER.AGENTS.md) to start your own graphics pack.
+
+### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| `pkg-config` cannot find a dependency | Run `pkg-config --modversion sdl2 libpng` and check the Homebrew prefix from step 1. |
+| Missing `build/atari800` or `build/replay` | Run the bootstrap command from step 2 and check the first compiler error. |
+| `No matching package. Native raster.` | Verify the package directory and cartridge revision with `python3 -B studio/run.py --rom "local/my-game.rom" --check`. |
 
 ## How it works
 
