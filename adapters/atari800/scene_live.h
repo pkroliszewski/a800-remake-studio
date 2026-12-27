@@ -2,7 +2,6 @@
 #include "transition.h"
 static const char *scene_cart;
 static int scene_saved,scene_replaced;
-static int studio_populated(unsigned patterns);
 static uint32_t event_frame[MAX_OBS];
 static unsigned char event_value[MAX_OBS],event_seen[MAX_OBS];
 unsigned A2_SceneWatch;
@@ -46,8 +45,7 @@ static int scene_present(void)
         current.pm[current.count++]=p;
     }
     int active=!studio_live || studio_view.finished;
-    int populated=!studio_live || !active || !fade.length || studio_populated(current.count);
-    scene_replaced=scene_present_transition(output,active,populated);
+    scene_replaced=scene_present_transition(output,active);
     scene_saved=1;
     return 1;
 }

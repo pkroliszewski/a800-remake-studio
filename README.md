@@ -184,7 +184,9 @@ Use `--native` for a session without the Studio presentation or graphics package
 
 On a fresh install, **arrow keys** move the joystick on Port 1 and **Space** fires. Press **F4** for START (**Fn+F4** on some Macs).
 
-To remap the keys, press **F1** → **Controller Configuration**. Set **Port 1** to **Keyboard 1**, then open **configure details** directly below it. Select a direction or **Trigger** (fire) and press the new key. Return to the main menu and choose **Save Configuration**.
+To remap the keys, press **F1** → **Controller Configuration**. Set **Port 1** to **Keyboard 1**, then open **configure details** directly below it. Select a direction or **Trigger** (fire) and press the new key. Return to the game to save your changes. Both example launchers share the same Atari800 settings, including joystick ports, key bindings and sound. You can also use **Save Configuration** in the F1 menu.
+
+On macOS, interactive Studio sessions use `~/Library/Application Support/A800 Remake Studio/atari800.cfg`. Studio imports the previous `private/atari.cfg` or `build/.atari800.cfg` on first launch if available. The old file stays intact. Automatic saving is enabled by default for the new profile. An explicit `-config` path uses a separate configuration.
 
 Upgrading from an earlier build? Studio keeps your saved bindings. Use the same menu to switch from the numeric keypad and right Ctrl to arrows and Space.
 

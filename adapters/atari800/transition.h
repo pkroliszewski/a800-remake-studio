@@ -20,7 +20,7 @@ static void scene_dim(uint32_t *out, unsigned step, unsigned duration)
 
 /* Track the map during startup too, so even a change on the first frame
    after handoff can fade from the last fully composed picture. */
-static int scene_present_transition(uint32_t *out, int active, int populated)
+static int scene_present_transition(uint32_t *out, int active)
 {
     static unsigned char previous[RAM_LIMIT];
     static uint32_t held[1344*960];
@@ -51,7 +51,8 @@ static int scene_present_transition(uint32_t *out, int active, int populated)
         still=changed ? 0 : still+1;
         /* A cleared map can be quiet for several frames during reset.
            Keep the package's own timeout as the upper bound. */
-        if (age<=fade.limit && (still<fade.quiet || !populated)) {
+        int cleared=!current.count && !memcmp(map,map+1,fade.length-1);
+        if (age<=fade.limit && (still<fade.quiet || cleared)) {
             memcpy(out,held,sizeof held);
             scene_dim(out,age<fade.out_frames ? age : fade.out_frames,fade.out_frames);
             age++;

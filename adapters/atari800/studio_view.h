@@ -98,11 +98,6 @@ static int studio_matches(void)
     return matches;
 }
 
-static int studio_populated(unsigned patterns)
-{
-    return !evidence.count || (patterns>=evidence.patterns && studio_matches());
-}
-
 static void studio_startup(View *v)
 {
     static unsigned generation=1;

@@ -35,6 +35,31 @@ def load_preferences(env,folder):
         env['ARS_START_8BIT']='1'
     return '-fullscreen' if selected('fullscreen',b'on') else '-windowed'
 
+def emulator_config(env,extra,base):
+    """Use one profile for interactive launches. Keep test and custom configs separate."""
+    if '-config' in extra:
+        return []
+    legacy=base/'private/atari.cfg'
+    if 'ARS_WORK' in env:
+        legacy=Path(env['ARS_WORK']).resolve()/'test.cfg'
+    elif 'ARS_PREF_DISPLAY' in env:
+        config=Path(env['ARS_PREF_DISPLAY']).with_name('atari800.cfg')
+        env['ARS_STUDIO_PROFILE']='1'
+        if config.exists():
+            return ['-config',config]
+        # Import the old portable settings once without modifying the source.
+        for source in (legacy,base/'build/.atari800.cfg'):
+            if source.is_file():
+                data=source.read_bytes()
+                try:
+                    with config.open('xb') as f:
+                        f.write(data)
+                except FileExistsError:
+                    pass
+                break
+        return ['-config',config,'-autosave-config']
+    return ['-config',legacy] if legacy.is_file() else []
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--games',type=Path,default=root/'games')
@@ -116,9 +141,9 @@ def main():
         policy=readiness(m) if not args.native else None
         if policy:
             env['ARS_VIEW']=cache(policy,'.arv')
+    config=emulator_config(env,extra,root)
     os.chdir(env.get('ARS_WORK',root))
-    config=Path.cwd()/'test.cfg' if 'ARS_WORK' in env else root/'private/atari.cfg'
-    run=[root/'build/atari800',*(['-config',config] if config.exists() else []),
+    run=[root/'build/atari800',*config,
          window,'-xl','-antic2','-antic2-scale','4',*opts,'-cart',rom,*extra]
     os.execve(run[0],run,env)
 

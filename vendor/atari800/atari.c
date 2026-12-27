@@ -1473,6 +1473,9 @@ void Atari800_Frame(void)
 		Sound_Pause();
 #endif
 		UI_Run();
+		/* Make F1 settings available to the next Studio launcher immediately. */
+		if (CFG_save_on_exit && getenv("ARS_STUDIO_PROFILE"))
+			CFG_WriteConfig();
 #ifdef SOUND
 		Sound_Continue();
 #endif

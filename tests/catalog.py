@@ -83,3 +83,24 @@ with tempfile.TemporaryDirectory() as work:
     Path(saved['ARS_PREF_FULLSCREEN']).write_text('invalid')
     assert load_preferences({},folder)=='-windowed'
 print('PASS per-user display preferences and fallback')
+
+from studio.run import emulator_config
+with tempfile.TemporaryDirectory() as work:
+    base=Path(work)
+    env={}
+    folder=base/'profile'
+    load_preferences(env,folder)
+    cfg=folder/'atari800.cfg'
+    assert emulator_config(env,[],base)==['-config',cfg,'-autosave-config']
+    legacy=base/'build/.atari800.cfg'
+    legacy.parent.mkdir()
+    legacy.write_bytes(b'Atari800\nSDL2_JOY_0_TRIGGER=120\nSOUND_RATE=48000\n')
+    assert emulator_config(env,[],base)==['-config',cfg,'-autosave-config']
+    assert cfg.read_bytes()==legacy.read_bytes()
+    cfg.write_text('Atari800\nSOUND_RATE=44100\n')
+    assert emulator_config(env,[],base)==['-config',cfg]
+    assert '44100' in cfg.read_text() and '48000' in legacy.read_text()
+    assert emulator_config(env,['-config','custom.cfg'],base)==[]
+    assert emulator_config({},[],base)==[]
+    assert emulator_config(dict(env,ARS_WORK=work),[],base)==[]
+print('PASS shared emulator profile, migration, overrides and test isolation')

@@ -93,6 +93,12 @@ int Sound_ReadConfig(char *option, char *ptr)
 {
 	if (strcmp(option, "SOUND_ENABLED") == 0)
 		return (Sound_enabled = Util_sscanbool(ptr)) != -1;
+	else if (strcmp(option, "SOUND_VOLUME") == 0) {
+		int vol = Util_sscandec(ptr);
+		if (vol < 0 || vol > 100)
+			return FALSE;
+		POKEYSND_SetVolume(vol);
+	}
 	else if (strcmp(option, "SOUND_RATE") == 0)
 		return (Sound_desired.freq = Util_sscandec(ptr)) != -1;
 	else if (strcmp(option, "SOUND_BITS") == 0) {
@@ -117,6 +123,7 @@ int Sound_ReadConfig(char *option, char *ptr)
 void Sound_WriteConfig(FILE *fp)
 {
 	fprintf(fp, "SOUND_ENABLED=%u\n", Sound_enabled);
+	fprintf(fp, "SOUND_VOLUME=%d\n", (POKEYSND_volume * 100 + 128) / 256);
 	fprintf(fp, "SOUND_RATE=%u\n", Sound_desired.freq);
 	fprintf(fp, "SOUND_BITS=%u\n", Sound_desired.sample_size * 8);
 	fprintf(fp, "SOUND_BUFFER_MS=%u\n", Sound_desired.buffer_ms);

@@ -231,6 +231,13 @@ int CFG_LoadConfig(const char *alternate_config_filename)
 				POKEYSND_enable_new_pokey = Util_sscanbool(ptr);
 #endif /* SOUND */
 			}
+			else if (strcmp(string, "POKEY_BIENIAS_FIX") == 0) {
+#ifdef SOUND
+				int enabled = Util_sscanbool(ptr);
+				if (enabled >= 0)
+					POKEYSND_bienias_fix = enabled;
+#endif
+			}
 			else if (strcmp(string, "STEREO_POKEY") == 0) {
 #ifdef STEREO_SOUND
 				POKEYSND_stereo_enabled = Util_sscanbool(ptr);
@@ -449,9 +456,10 @@ int CFG_WriteConfig(void)
 #endif
 
 #ifdef SOUND
+	fprintf(fp, "POKEY_BIENIAS_FIX=%d\n", POKEYSND_bienias_fix);
 	fprintf(fp, "ENABLE_NEW_POKEY=%d\n", POKEYSND_enable_new_pokey);
 #ifdef STEREO_SOUND
-	fprintf(fp, "STEREO_POKEY=%d\n", POKEYSND_stereo_enabled);
+	fprintf(fp, "STEREO_POKEY=%d\n", Sound_desired.channels == 2);
 #endif
 #ifdef CONSOLE_SOUND
 	fprintf(fp, "SPEAKER_SOUND=%d\n", POKEYSND_console_sound_enabled);
