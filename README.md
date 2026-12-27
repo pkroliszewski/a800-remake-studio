@@ -151,6 +151,24 @@ python3 -B studio/run.py --rom "local/my-game.rom"
 
 A matching package supplies its cartridge type. For a raw image without a package, specify the correct Atari800 type if prompted. For example, a standard 16 KiB cartridge uses `-cart-type 2`. See the [package authoring guide](USER.AGENTS.md) to start your own graphics pack.
 
+## Start and Switch View
+
+The Studio logo appears once before emulation starts. Press **Enter**, **Space** or **Esc** to skip it. The game starts in **Original 8-bit**. Use the game's normal START control. Studio never presses START for you.
+
+With **Enhanced** selected (the default), as soon as the first complete game scene is ready, a two-second transition gradually reveals **A800RS Enhanced** from left to right while play and sound continue. If evidence is missing, the current Atari picture stays visible. In H.E.R.O. the opening demo already shows the mine, so the transition can begin before START. After the reveal, the graphics package handles room changes and resets. Studio keeps your selected view until you switch it.
+
+Press **Ctrl+Shift+F1** for the Studio menu. On a Mac with media keys, hold **Fn** as well. The menu pauses play and sound. Use **↑ / ↓** to select a row and **Enter** to apply it and leave the menu. **Esc** or the same shortcut resumes play without changes.
+
+- **Display mode** toggles **8bit** and **Enhanced**. Select it again to cancel a pending switch. Without a matching package this row is disabled.
+- **Fullscreen** toggles full screen on or off.
+- **Quit** exits the emulator.
+
+Studio remembers both menu settings across games for your user account. On macOS, they live in `~/Library/Application Support/A800 Remake Studio/`. Fullscreen applies from the splash onward. Choosing **8bit** skips the automatic reveal until you select **Enhanced** again. The `-windowed` and `-fullscreen` flags override the saved window mode for one launch.
+
+**F1** alone still opens the Atari800 settings.
+
+Use `--native` for a session without the Studio presentation or graphics package. Package authors can define [readiness checks](docs/scene4.md#interactive-readiness).
+
 ## Keyboard controls
 
 On a fresh install, **arrow keys** move the joystick on Port 1 and **Space** fires. Press **F4** for START (**Fn+F4** on some Macs).

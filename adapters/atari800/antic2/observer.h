@@ -22,6 +22,7 @@ typedef struct {
     int channel,x,y,w,h,overlap;
     uint8_t bits[A2_PATTERN_LIMIT/8],other[A2_PATTERN_LIMIT/8];
 } A2_Pattern;
+int A2_Overflow(void);
 int A2_GetPattern(int index,A2_Pattern *out);
 void A2_Patterns(FILE *out);
 void A2_Dma(int y,int base,int single,int a,int b,int c,int d,int m);

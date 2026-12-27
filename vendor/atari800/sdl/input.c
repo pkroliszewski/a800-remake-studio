@@ -1009,6 +1009,17 @@ void PLATFORM_SetSpecialKey(int index, int sym)
 
 static int lastkey = SDLK_UNKNOWN, key_pressed = 0, key_control = 0;
 static int lastuni = 0;
+#if SDL2
+void A2_ClearKeys(void)
+{
+    lastkey=SDLK_UNKNOWN;
+    lastuni=key_pressed=key_control=INPUT_key_shift=0;
+    INPUT_key_consol=INPUT_CONSOL_NONE;
+    INPUT_key_code=AKEY_NONE;
+    SDL_ResetKeyboard();
+    SDL_FlushEvents(SDL_KEYDOWN,SDL_TEXTINPUT);
+}
+#endif
 
 int PLATFORM_GetRawKey(void)
 {
@@ -1111,8 +1122,10 @@ int PLATFORM_Keyboard(void)
 
 	while (!keyboad_event_found && SDL_PollEvent(&event)) {
 #if SDL2
-        if (event.type == SDL_KEYDOWN && A2_Key(&event.key))
+        if (event.type == SDL_KEYDOWN && A2_Key(&event.key)) {
+            if (A2_MenuRequested()) return AKEY_NONE;
             continue;
+        }
 #endif
 		switch (event.type) {
 		case SDL_KEYDOWN:
@@ -1251,7 +1264,10 @@ int PLATFORM_Keyboard(void)
 				VIDEOMODE_SetWindowSize(width, height);
 				break;
 			}
-			case SDL_WINDOWEVENT_EXPOSED:
+            case SDL_WINDOWEVENT_FOCUS_LOST:
+                if (A2_StudioLive()) { A2_ClearKeys(); A2_LostFocus(); }
+                break;
+            case SDL_WINDOWEVENT_EXPOSED:
 				PLATFORM_DisplayScreen();
 				break;
 			}

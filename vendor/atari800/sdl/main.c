@@ -196,9 +196,18 @@ int main(int argc, char **argv)
 			exit(0);
 	}
 
-	/* main loop */
+#if SDL2
+    if (!A2_Splash()) return Atari800_Exit(FALSE);
+#endif
+    /* main loop */
 	for (;;) {
-		INPUT_key_code = PLATFORM_Keyboard();
+#if SDL2
+        if (!A2_Menu()) return Atari800_Exit(FALSE);
+#endif
+        INPUT_key_code = PLATFORM_Keyboard();
+#if SDL2
+        if (!A2_Menu()) return Atari800_Exit(FALSE);
+#endif
 #ifdef USE_UI_BASIC_ONSCREEN_KEYBOARD
 		if (osk_consol_delay > 0) {
 			/* Keep a console key picked from the on-screen keyboard

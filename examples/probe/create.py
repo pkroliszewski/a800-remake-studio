@@ -17,7 +17,7 @@ def create(folder):
     rom[:11]=bytes.fromhex('a2 00 a9 07 9d 00 06 4c 00 80 60')
     rom[-6:]=bytes.fromhex('00 80 00 04 0a 80')
     (folder/'probe.rom').write_bytes(rom)
-    manifest=dict(format='ARS1',id='synthetic.probe',renderer='scene4',cartType=2,
+    manifest=dict(format='ARS1',id='synthetic.probe',renderer='scene4',cartType=2,readiness={'checks':[[1536,7,7]]},
                   sha256=hashlib.sha256(rom).hexdigest())
     (base/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     for name,color in [('teal',(0,190,170,255)),('amber',(255,178,0,255)),('pink',(255,0,155,255))]:

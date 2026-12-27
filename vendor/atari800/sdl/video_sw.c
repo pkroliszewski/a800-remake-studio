@@ -940,7 +940,7 @@ void SDL_VIDEO_SW_DisplayScreen(void)
 		return;
 	}
 	if (SDL_VIDEO_current_display_mode == VIDEOMODE_MODE_NORMAL &&
-        blit_funcs[0] == &DisplayWithScaling && A2_Display(SDL_VIDEO_renderer))
+        (A2_StudioLive() || blit_funcs[0] == &DisplayWithScaling) && A2_Display(SDL_VIDEO_renderer))
         return;
     (*blit_funcs[SDL_VIDEO_current_display_mode])();
 	SDL_UpdateTexture(SDL_VIDEO_texture, NULL, SDL_VIDEO_screen->pixels, SDL_VIDEO_screen->pitch);

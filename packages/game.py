@@ -17,11 +17,37 @@ def asset(base,name):
 def read(base,name):
     return json.loads(asset(base,name).read_text())
 
+def readiness(manifest):
+    """Compile bounded, read-only live presentation evidence separately from replay."""
+    if 'readiness' not in manifest:
+        return None
+    policy=manifest['readiness']
+    if not isinstance(policy,dict) or set(policy)-{'checks','room','minPatterns'}:
+        raise ValueError('invalid readiness policy')
+    checks=policy.get('checks')
+    if not isinstance(checks,list) or not 1<=len(checks)<=16:
+        raise ValueError('expected 1..16 readiness checks')
+    room=number(policy['room'],0,49151) if 'room' in policy else 65535
+    patterns=number(policy.get('minPatterns',0),0,128)
+    result=struct.pack('<4sHBB',b'ARV1',room,patterns,len(checks))
+    seen=set()
+    for check in checks:
+        if not isinstance(check,list) or len(check)!=3:
+            raise ValueError('expected [address, minimum, maximum]')
+        addr=number(check[0],0,49151)
+        if addr in seen:
+            raise ValueError('duplicate readiness address')
+        seen.add(addr)
+        lo=number(check[1],0,255)
+        result+=struct.pack('<HBB',addr,lo,number(check[2],lo,255))
+    return result
+
 def identify(base):
     m=read(base,'manifest.json')
     if m['format']!='ARS1' or not re.fullmatch('[a-z0-9._-]+',m['id']) or not re.fullmatch('[0-9a-f]{64}',m['sha256']):
         raise ValueError('invalid ARS1 identity')
     number(m['cartType'],1,255)
+    readiness(m)
     return m
 
 def select(folder,digest):

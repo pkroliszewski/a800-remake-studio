@@ -46,6 +46,7 @@ typedef struct { int channel, x, y, right, bottom, dx, dy, age, id; } Track;
 enum { MAX_TRACKS = 128 };
 static Track tracks[MAX_TRACKS], old[MAX_TRACKS];
 static int count, overflow, serial;
+int A2_Overflow(void) { return overflow || graf_dropped; }
 
 void A2_PM(const uint8_t *row, int start, int end)
 {

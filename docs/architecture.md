@@ -20,6 +20,14 @@ During authoring, capture representative frames and identify observable signals.
 4. The preparation pass restores selected source inks. The drawing pass expands the raster and applies layers in package order. Later layers can occlude earlier ones.
 5. The live path applies transitions. Replay uses the same scene compositor with captured inputs. A capture has no preceding fade history.
 
+## Interactive presentation
+
+The SDL adapter starts a single session after emulator initialization and before the first CPU step. The splash and menu pump window events without stepping the machine. The local PNG is the dark-background export of the README artwork. Headless runs using SDL dummy or offscreen, explicit native runs, validation and replay bypass this presentation.
+
+The two live paths synchronously render into the existing 4× artwork buffer. The controller in `adapters/atari800/presentation.h` checks the frame, room generation, observations and renderer result before selecting pixels. A separate nearest-neighbor surface and reusable blend buffer keep the original and the wipe out of the capture format. The same source coordinates are used for both sides. The first complete scene starts a two-second left-to-right wipe immediately. A smooth blend spans 25% of the viewport, so each column transitions over 400 ms.
+
+The controller keeps manual intent separate from visible phase. Hidden windows and modal pauses stop its monotonic clock. A discontinuity cancels an unfinished wipe. After the first successful reveal or manual activation, the startup controller stops selecting frames. Only a manual choice changes the view. The package owns subsequent transitions, including during resets. Map history is collected even during startup, so the first room change can fade from the last composed frame. Use `-antic2-debug` for phase changes (0 original, 1 arming, 2 reveal, 3 enhanced) and readiness diagnostics. No timeout authorizes an incomplete frame.
+
 ## Loss of information
 
 A final pixel cannot identify all objects behind it. A color key cannot recover hidden terrain. Use masks, measured priorities and independent map data when possible. A transparent PNG exposes the existing destination, so restore the underlying image before drawing a replacement. Preserve native output for unknown patterns.

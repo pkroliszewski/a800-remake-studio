@@ -61,8 +61,12 @@ void A2_ObserveStore(unsigned addr,unsigned index,unsigned value,unsigned x)
     pack_note(addr,index,value,ptr,Atari800_nframes,x);
 }
 
+#include "adapters/atari800/presentation.h"
+static int studio_live;
+static View studio_view;
 #include "adapters/atari800/scene_live.h"
 #include "adapters/atari800/live.h"
+#include "adapters/atari800/studio_view.h"
 void A2_Init(int *argc, char **argv)
 {
     const char *pillar=NULL,*pilot=NULL,*miner=NULL,*background=NULL,*deep=NULL;
@@ -146,6 +150,11 @@ void A2_Init(int *argc, char **argv)
         artwork=enabled=1;
         hd=0;
     }
+    studio_live=getenv("ARS_LOGO")!=NULL;
+    if (studio_live && !view_load(getenv("ARS_VIEW"))) {
+        fprintf(stderr,"Invalid ARV1 presentation policy\n");
+        exit(1);
+    }
     *argc = n;
     argv[n] = NULL;
 }
@@ -153,6 +162,23 @@ void A2_Init(int *argc, char **argv)
 int A2_Key(const SDL_KeyboardEvent *key)
 {
     if (!(key->keysym.mod & KMOD_CTRL)) return 0;
+    if (studio_live && !UI_is_active) {
+        if (studio_chord(key)) {
+            if (!key->repeat) menu_requested=1;
+            return 1;
+        }
+        if (key->keysym.sym==SDLK_F1 || key->keysym.sym==SDLK_F2) {
+            if (!key->repeat && studio_package()) {
+                studio_view.intent=key->keysym.sym==SDLK_F1 ? WANT_ORIGINAL : WANT_ENHANCED;
+                studio_view.phase=NATIVE_VIEW;
+            }
+            return 1;
+        }
+        if (key->keysym.sym==SDLK_F5 && studio_package()) {
+            if (!key->repeat) view_switch(&studio_view);
+            return 1;
+        }
+    }
     switch (key->keysym.sym) {
     case SDLK_F1: case SDLK_F2:
         enabled = key->keysym.sym == SDLK_F2;
@@ -327,10 +353,11 @@ int A2_Display(SDL_Renderer *renderer)
     } else changed = relief && enabled ? A2_Relief(original,shaded,w,h) : 0;
     ars_captured=0;
     scene_saved=0;
-    if (scene_cart && artwork && enabled && !materials && !relief && scale==4 &&
+    int compose=!studio_live || !UI_is_active;
+    if (compose && scene_cart && artwork && enabled && !materials && !relief && scale==4 &&
         w==CW && h==CH && !strcmp(scene_cart,CARTRIDGE_main.filename) && scene_present()) {
         reconstructed=art_pixels=pack_hits=bump_pixels=0;
-    } else if (!(ars_active && enabled && artwork && !materials && !relief &&
+    } else if (!(compose && ars_active && enabled && artwork && !materials && !relief &&
           w==CW && h==CH && scale==4 && !strcmp(pack_cart,CARTRIDGE_main.filename) &&
           !strcmp(art_cart,CARTRIDGE_main.filename) && ars_present_frame())) {
         /* Unrecognized data, a changed cartridge or a disabled package:
@@ -342,15 +369,24 @@ int A2_Display(SDL_Renderer *renderer)
     }
     c = SDL_GetPerformanceCounter();
     if (enabled) {
+        const uint32_t *pixels=output;
+        if (studio_live && UI_is_active) studio_view.running=0;
+        if (studio_live && scale==4 && w==CW && h==CH && !UI_is_active)
+            pixels=studio_pixels();
         if (!texture)
             texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,
                           SDL_TEXTUREACCESS_STREAMING,w*scale,h*scale);
-        if (!texture || SDL_UpdateTexture(texture,NULL,output,4*w*scale) ||
+        if (!texture || SDL_UpdateTexture(texture,NULL,pixels,4*w*scale) ||
             SDL_RenderClear(renderer) || SDL_RenderCopy(renderer,texture,NULL,&dst)) {
             fprintf(stderr,"ANTIC-II fallback: %s\n",SDL_GetError());
             enabled = 0;
             A2_Reset();
             return 0;
+        }
+        if (studio_live && !UI_is_active) {
+            studio_presented=1;
+            if (studio_view.intent==WANT_ENHANCED && studio_view.phase!=ENHANCED_VIEW)
+                studio_text(renderer,"Enhanced pending",dst.y+6,1,0xffca08);
         }
         SDL_RenderPresent(renderer);
         ++shown;

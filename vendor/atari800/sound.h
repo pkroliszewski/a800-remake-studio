@@ -9,6 +9,7 @@
 int Sound_Initialise(int *argc, char *argv[]);
 void Sound_Exit(void);
 void Sound_Update(void);
+int Sound_IsPaused(void);
 void Sound_Pause(void);
 void Sound_Continue(void);
 

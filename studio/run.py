@@ -3,7 +3,7 @@ from pathlib import Path
 import sys,os,hashlib,tempfile,argparse
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
-from packages.game import identify,select,bands
+from packages.game import identify,select,bands,readiness
 
 def cache(blob,suffix):
     (root/'build').mkdir(exist_ok=True)
@@ -12,6 +12,28 @@ def cache(blob,suffix):
         tmp.write(blob)
     os.replace(tmp.name,dest)
     return str(dest)
+
+def load_preferences(env,folder):
+    """Keep independent menu choices across games and Studio checkouts."""
+    try:
+        folder.mkdir(parents=True,exist_ok=True,mode=0o700)
+    except OSError as error:
+        print(f'Studio: preferences unavailable: {error}',file=sys.stderr)
+        return '-windowed'
+    def selected(name,value):
+        path=folder/name
+        env['ARS_PREF_'+name.upper()]=str(path)
+        try:
+            with path.open('rb') as f:
+                return f.read(32).strip()==value
+        except FileNotFoundError:
+            return False
+        except OSError as error:
+            print(f'Studio: cannot read {name}: {error}',file=sys.stderr)
+            return False
+    if selected('display',b'8bit'):
+        env['ARS_START_8BIT']='1'
+    return '-fullscreen' if selected('fullscreen',b'on') else '-windowed'
 
 def main():
     parser=argparse.ArgumentParser()
@@ -28,6 +50,9 @@ def main():
         raise ValueError('choose package or native')
     if any(v in ('-cart','-cart2','-run','-antic2-pack','-antic2-art') for v in extra):
         raise ValueError('use --rom and a package to select the cartridge')
+    interactive=not (args.native or args.check or args.replay or
+                     os.getenv('SDL_VIDEODRIVER') in ('dummy','offscreen') or
+                     any(x in extra for x in ('-antic2-test','-antic2-toggle-test')))
     base=args.package
     digest=None
     if not base or not (args.check or args.replay):
@@ -79,10 +104,22 @@ def main():
         opts=['-cart-type',str(m['cartType']),*opts]
     elif args.replay or args.check:
         raise ValueError('native mode requires a live cartridge')
+    window='-windowed'
+    if interactive:
+        parent=Path.home()/('Library/Application Support' if sys.platform=='darwin' else '.config')
+        window=load_preferences(env,parent/'A800 Remake Studio')
+        env['ARS_LOGO']=str(root/'docs/assets/on-dark.png')
+        # Both packages and the native side of the wipe share a 336x240 canvas.
+        # Atari800's default NTSC TV crop is only 224 lines.
+        if not args.native:
+            opts.extend(['-horiz-area','336','-vert-area','240'])
+        policy=readiness(m) if not args.native else None
+        if policy:
+            env['ARS_VIEW']=cache(policy,'.arv')
     os.chdir(env.get('ARS_WORK',root))
     config=Path.cwd()/'test.cfg' if 'ARS_WORK' in env else root/'private/atari.cfg'
     run=[root/'build/atari800',*(['-config',config] if config.exists() else []),
-         '-windowed','-xl','-antic2','-antic2-scale','4',*opts,'-cart',rom,*extra]
+         window,'-xl','-antic2','-antic2-scale','4',*opts,'-cart',rom,*extra]
     os.execve(run[0],run,env)
 
 if __name__=='__main__':

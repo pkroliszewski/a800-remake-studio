@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile,sys,json,shutil
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from packages.game import identify,select
+from packages.game import identify,select,readiness
 from packages.scene import encode_scene
 from examples.probe.create import create
 
@@ -59,3 +59,27 @@ with tempfile.TemporaryDirectory() as work:
     (pkg/'teal.png').symlink_to(folder/'external.png')
     reject(lambda:encode_scene(pkg))
 print('PASS duplicate identities, scope, grid, predicates, PNG dimensions, P/M and invalid keys')
+
+for value in (None, {}, {'checks':[]}, {'checks':[[49152,0,1]]},
+              {'checks':[[0,2,1]]}, {'checks':[[0,1,1]]*2},
+              {'checks':[[0,0,0]],'minPatterns':129},
+              {'checks':[[0,1,2]],'room':True}):
+    reject(lambda:readiness({'readiness':value}))
+assert readiness({}) is None
+print('PASS readiness bounds and legacy packages')
+
+from studio.run import load_preferences
+with tempfile.TemporaryDirectory() as work:
+    folder=Path(work)/'A800 Remake Studio'
+    env={}
+    assert load_preferences(env,folder)=='-windowed' and 'ARS_START_8BIT' not in env
+    Path(env['ARS_PREF_FULLSCREEN']).write_text('on')
+    Path(env['ARS_PREF_DISPLAY']).write_text('8bit')
+    saved={}
+    assert load_preferences(saved,folder)=='-fullscreen' and saved['ARS_START_8BIT']=='1'
+    Path(saved['ARS_PREF_DISPLAY']).write_text('Enhanced')
+    restored={}
+    assert load_preferences(restored,folder)=='-fullscreen' and 'ARS_START_8BIT' not in restored
+    Path(saved['ARS_PREF_FULLSCREEN']).write_text('invalid')
+    assert load_preferences({},folder)=='-windowed'
+print('PASS per-user display preferences and fallback')

@@ -1,4 +1,5 @@
 #include "adapters/atari800/scene.h"
+#include "adapters/atari800/presentation.h"
 #include <assert.h>
 static uint32_t out[1344*960];
 #define AT(x,y) out[4*(y)*1344+4*(x)]
@@ -13,6 +14,28 @@ int main(int argc,char **argv)
     scene_render(out);
     assert(AT(20,20)==0xff00beaa && AT(24,24)==(current.frame%2 ? 0xffff009b : 0xffffb200));
     assert(AT(19,20)==current.raster[20*336+19]);
+    /* Check both sides of the wipe and animate the overlap
+       using this capture. No previous render may leak into either side. */
+    static uint32_t native[1344*960],mix[1344*960];
+    ars_expand((ArsSurface){native,1344,960,1344},current.raster,336,240,336,4);
+    View v={0};
+    ViewEvidence e={.playable=1,.map=1,.assets=1,.valid=1};
+    uint32_t initial=current.frame;
+    for (unsigned ms=0;ms<=2000;ms+=20) {
+        e.frame=current.frame=initial+ms/20;
+        scene_render(out);
+        view_step(&v,e,e.frame,0,ms,1);
+        const uint32_t *pixels=view_pixels(&v,native,out,mix,1344,960);
+        if (!ms) assert(v.phase==REVEAL && pixels==native);
+        if (ms>=600 && ms<2000) {
+            assert(pixels==mix);
+            assert(pixels[4*(24*1344+24)]==(current.frame%2 ? 0xffff009b : 0xffffb200));
+            assert(pixels[1343]==native[1343]);
+        }
+        if (ms==2000) assert(pixels==out);
+    }
+    current.frame=initial;
+    puts("PASS live probe wipe and current-frame animation");
     current.valid[1]=0;
     current.pm[0]=(A2_Pattern){.x=44,.y=58,.w=8,.h=8};
     memset(current.pm[0].bits,255,8);

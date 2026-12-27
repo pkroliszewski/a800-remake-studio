@@ -273,6 +273,8 @@ void Sound_Exit(void)
 	}
 }
 
+int Sound_IsPaused(void) { return paused; }
+
 void Sound_Pause(void)
 {
 	if (Sound_enabled && !paused) {

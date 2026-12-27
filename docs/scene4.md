@@ -151,3 +151,21 @@ A pm_atlas layer matches exact masks on selected channels. Supply one horizontal
 - The anchor is the lower left of the mask. Offset moves the replacement only.
 - Use this feature over a uniform logical background. Only matched bits restore background. Two overlapping masks require a second match before shared pixels are cleared. P/M data alone cannot recover hidden terrain or all GTIA priorities.
 - Limit bounds instances per frame from 1 to 128. Unmatched and excess patterns retain native graphics. Each allowed instance costs the largest mask area plus its artwork area.
+
+## Interactive readiness
+
+Add an optional `readiness` object to `manifest.json`. The generated probe uses this condition because its 6502 loop writes the value 7 to its single active cell. Its CPU observation must also be present in the rendered frame.
+
+```json
+{
+  "readiness": {
+    "checks": [[1536, 7, 7]]
+  }
+}
+```
+
+Each check is an inclusive `[RAM address, minimum byte, maximum byte]` range. All 1–16 distinct addresses must match. Select a verified post-load marker or a combination of final writes that distinguishes gameplay from title and partially populated maps. Test resets and other rooms. Neither an arbitrary tile nor an unchanged map proves completion. Optional `room` names a RAM byte identifying the room. Optional `minPatterns` requires 0–128 valid P/M patterns. Use it only when their presence is a reliable condition. A watched map replacement also invalidates the current generation.
+
+The compiler emits a separate little-endian ARV1 record for interactive use. Its header contains magic, a 16-bit room address (65535 for absent), an 8-bit minimum pattern count and an 8-bit check count. Each check contains a 16-bit address and two bytes. Both compiler and loader reject out-of-range addresses (valid 0–49151), duplicate checks and inverted ranges. No changes to ASC, ASR1 or ARF1 are needed.
+
+Legacy scene4 packages without explicit evidence stay in Original during interactive play. Legacy bands4 can use verified terrain, viewport and slot evidence. For games that reuse playable geometry in attract mode, provide a gameplay check as well. During startup, Studio tracks the map but suppresses package fades. Once Enhanced is active, the package controls its usual fade-out, hold and fade-in. When a readiness policy exists, a quiet but empty reset map cannot end the hold early. The package limit still bounds the hold. Missing startup markers never switch the player back to Original after handoff.

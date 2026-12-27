@@ -14,3 +14,5 @@ cc -std=c99 -O2 -I. -Iadapters/atari800/antic2 tests/transition.c renderer/layer
 build/test-transition
 cc -std=c99 -O2 -I. -Iadapters/atari800/antic2 tests/repeat.c renderer/layers.c $(pkg-config --cflags --libs libpng) -o build/test-repeat
 build/test-repeat
+cc -std=c99 -Wall -Wextra -Werror -I. tests/presentation.c -o build/test-presentation
+build/test-presentation
