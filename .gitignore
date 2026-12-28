@@ -4,6 +4,7 @@
 /roms/
 /debug/
 /captures/
+/recordings/
 /build/
 /dist/
 *.rom

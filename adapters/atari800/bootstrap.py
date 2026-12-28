@@ -19,10 +19,12 @@ flags=['-std=c99','-O2','-DHAVE_CONFIG_H','-DNETSIO','-I.','-I'+str(vendor),
 common=['core/scene.c','renderer/layers.c']
 sources=[str((adapter if p.startswith('antic2/') else vendor)/p)
          for p in (vendor/'sources.txt').read_text().splitlines()]
+sources.extend(str(adapter/name) for name in ('movie.m','studio_ui.m'))
 with tempfile.TemporaryDirectory(dir=build) as temp:
     def compile_one(src):
         obj=str(Path(temp)/(src.replace('/','_')+'.o'))
-        subprocess.run([cc,*flags,'-c',src,'-o',obj],check=True)
+        objc=['-fobjc-arc','-fblocks'] if src.endswith('.m') else []
+        subprocess.run([cc,*flags,*objc,'-c',src,'-o',obj],check=True)
         return obj
     with ThreadPoolExecutor(6) as pool:
         objects=dict(zip(sources+common,pool.map(compile_one,sources+common)))
@@ -33,7 +35,9 @@ with tempfile.TemporaryDirectory(dir=build) as temp:
                    *(objects[k] for k in common)],shlex.split(subprocess.check_output(
                        ['pkg-config','--libs','libpng'],text=True)))
     link('atari800',objects.values(),['-L/opt/homebrew/lib','-lreadline','-ltermcap',
-        '-lmp3lame','-lpthread','-lm','-lz',*pkg('--libs'),'-framework','Cocoa'])
+        '-lmp3lame','-lpthread','-lm','-lz',*pkg('--libs'),'-framework','Cocoa',
+        '-framework','CoreText','-framework','CoreGraphics','-framework','AVFoundation',
+        '-framework','CoreMedia','-framework','CoreVideo','-framework','AudioToolbox'])
     link('inspect-frame',[compile_one('studio/inspect.c')],[])
     for name in ['replay','atari800','inspect-frame']:
         os.replace(Path(temp)/name,build/name)

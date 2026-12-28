@@ -133,6 +133,8 @@ def main():
     if interactive:
         parent=Path.home()/('Library/Application Support' if sys.platform=='darwin' else '.config')
         window=load_preferences(env,parent/'A800 Remake Studio')
+        env['ARS_RECORDINGS']=str(root/'recordings')
+        env['ARS_ROM_NAME']=args.rom.name
         env['ARS_LOGO']=str(root/'docs/assets/on-dark.png')
         # Both packages and the native side of the wipe share a 336x240 canvas.
         # Atari800's default NTSC TV crop is only 224 lines.

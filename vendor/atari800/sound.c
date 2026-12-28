@@ -26,6 +26,7 @@
 #include <stdio.h>
 
 #include "sound.h"
+#include "movie.h"
 
 #include "atari.h"
 #include "log.h"
@@ -395,7 +396,7 @@ static void WriteOut(void)
 }
 #endif /* !SOUND_CALLBACK */
 
-static void UpdateSyncBuffer(void)
+static unsigned int UpdateSyncBuffer(void)
 {
 	unsigned int bytes_written;
 	unsigned int samples_written;
@@ -417,6 +418,10 @@ static void UpdateSyncBuffer(void)
 	}
 
 	if (Atari800_turbo && sync_est_fill > sync_max_fill) {
+		if (Movie_Active()) {
+			PLATFORM_SoundUnlock();
+			return POKEYSND_UpdateProcessBuffer();
+		}
 #ifdef AUDIO_RECORDING
 		/* When recording, still produce the samples: they are written to
 		   the file as they are made. Only the sound output skips them. */
@@ -424,7 +429,7 @@ static void UpdateSyncBuffer(void)
 			POKEYSND_UpdateProcessBuffer();
 #endif
 		PLATFORM_SoundUnlock();
-		return;
+		return 0;
 	}
 
 	/* produce samples from the sound emulation */
@@ -478,13 +483,27 @@ static void UpdateSyncBuffer(void)
 	if (sync_write_pos > sync_read_pos + sync_buffer_size)
 		sync_write_pos -= sync_buffer_size;
 	PLATFORM_SoundUnlock();
+	return samples_written;
 }
 
 void Sound_Update(void)
 {
-	if (!Sound_enabled || paused)
+	unsigned samples;
+	if (!Sound_enabled) {
+		/* A muted output device must not suppress the movie soundtrack. */
+		if (Movie_Active()) {
+			samples = POKEYSND_UpdateProcessBuffer();
+			Movie_Audio(POKEYSND_process_buffer, samples, POKEYSND_playback_freq,
+						POKEYSND_num_pokeys, (POKEYSND_snd_flags & POKEYSND_BIT16) ? 2 : 1);
+		}
 		return;
-	UpdateSyncBuffer();
+	}
+	if (paused)
+		return;
+	samples = UpdateSyncBuffer();
+	if (Movie_Active())
+		Movie_Audio(POKEYSND_process_buffer, samples, Sound_out.freq,
+					Sound_out.channels, Sound_out.sample_size);
 #ifndef SOUND_CALLBACK
 	WriteOut();
 #endif /* !SOUND_CALLBACK */

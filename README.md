@@ -172,13 +172,22 @@ Press **Ctrl+Shift+F1** for the Studio menu. On a Mac with media keys, hold **Fn
 
 - **Display mode** toggles **8bit** and **Enhanced**. Select it again to cancel a pending switch. Without a matching package this row is disabled.
 - **Fullscreen** toggles full screen on or off.
-- **Quit** exits the emulator.
+- **Record video from gameplay** starts an MP4 recording. The same row becomes **Stop recording**.
+- **Quit** saves any active recording and exits the emulator.
 
-Studio remembers both menu settings across games for your user account. On macOS, they live in `~/Library/Application Support/A800 Remake Studio/`. Fullscreen applies from the splash onward. Choosing **8bit** skips the automatic reveal until you select **Enhanced** again. The `-windowed` and `-fullscreen` flags override the saved window mode for one launch.
+Studio remembers the display mode and fullscreen settings across games for your user account. On macOS, they live in `~/Library/Application Support/A800 Remake Studio/`. Fullscreen applies from the splash onward. Choosing **8bit** skips the automatic reveal until you select **Enhanced** again. The `-windowed` and `-fullscreen` flags override the saved window mode for one launch.
 
 **F1** alone still opens the Atari800 settings.
 
 Use `--native` for a session without the Studio presentation or graphics package. Package authors can define [readiness checks](docs/scene4.md#interactive-readiness).
+
+## Record gameplay
+
+Press **Ctrl+R** during play to start or stop recording. You can also use **Ctrl+Shift+F1** → **Record video from gameplay**. The red recording indicator in the upper-right corner is visible only while playing. To capture the entire transition to Enhanced, press **Ctrl+R** during the splash. Recording starts at the first game frame. Press the shortcut again during the splash to cancel.
+
+Studio writes an H.264 MP4 with AAC audio to `recordings/` in the checkout used to launch the game. The filename uses the ROM stem and local stop time in `YYYYMMDDHHMM` format, for example `montezuma_202612281530.mp4`. More recordings in the same minute get `_2`, `_3` and so on. Git ignores this folder.
+
+The video follows the displayed 8bit or Enhanced game image before window scaling. Studio menus, notifications, and the recording indicator are excluded. Both menus pause gameplay. Audio comes directly from the emulated sound chip, even with playback disabled. Changing the audio sample rate, channel count or game image dimensions during capture ends the current clip. The recorder uses macOS system frameworks and requires no separate encoder installation.
 
 ## Keyboard controls
 

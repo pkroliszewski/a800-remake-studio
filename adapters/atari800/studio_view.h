@@ -2,6 +2,9 @@
 #include "sdl/video.h"
 #include "sound.h"
 #include "ui.h"
+#include "movie.h"
+#include "studio_ui.h"
+#include "pokeysnd.h"
 #include <unistd.h>
 
 /* Replace only the setting the user changed, even with multiple games open. */
@@ -71,21 +74,16 @@ static uint64_t studio_ms(void)
     return SDL_GetTicks64();
 }
 
-static unsigned char studio_font[1024];
-static void studio_text(SDL_Renderer *r,const char *label,int y,int size,Uint32 rgb)
+static void studio_record(void)
 {
-    int w,h;
-    SDL_GetRendererOutputSize(r,&w,&h);
-    int left=(w-(int)strlen(label)*8*size)/2;
-    SDL_SetRenderDrawColor(r,rgb>>16,rgb>>8,rgb,255);
-    for (;*label;label++,left+=8*size) {
-        const unsigned char *glyph=studio_font+8*(unsigned char)*label;
-        for (int j=0;j<8;j++) for (int i=0;i<8;i++)
-            if (glyph[j]&(128>>i)) {
-                SDL_Rect dot={left+i*size,y+j*size,size,size};
-                SDL_RenderFillRect(r,&dot);
-            }
+    if (Movie_Active()) {
+        Movie_Stop();
+        return;
     }
+    Movie_Start(getenv("ARS_ROM_NAME"),VIDEOMODE_src_width*scale,VIDEOMODE_src_height*scale,
+                Atari800_tv_mode==Atari800_TV_PAL ? Atari800_FPS_PAL : Atari800_FPS_NTSC);
+    if (Movie_Active() && !Sound_enabled)
+        POKEYSND_Init(POKEYSND_FREQ_17_EXACT,48000,POKEYSND_stereo_enabled ? 2 : 1,POKEYSND_BIT16);
 }
 
 static int studio_matches(void)
@@ -171,9 +169,7 @@ static SDL_Texture *studio_logo(SDL_Renderer *r)
     return t;
 }
 
-enum { STUDIO_DISPLAY, STUDIO_FULLSCREEN, STUDIO_QUIT, STUDIO_ROWS };
-
-static void studio_overlay(SDL_Renderer *r,int splash,SDL_Texture *logo,Uint64 age,int selected)
+static void studio_overlay(SDL_Renderer *r,int splash,SDL_Texture *logo,Uint64 age,int selected,int armed)
 {
     int w,h;
     SDL_GetRendererOutputSize(r,&w,&h);
@@ -194,8 +190,9 @@ static void studio_overlay(SDL_Renderer *r,int splash,SDL_Texture *logo,Uint64 a
             SDL_Rect dst={(w-width)/2,(h-height)/2,width,height};
             SDL_RenderCopy(r,logo,NULL,&dst);
             bottom=dst.y+height;
-        } else studio_text(r,"A800 Remake Studio",h/2-4*size,size,0xfff6e3);
-        studio_text(r,"CTRL + SHIFT + F1 -> Menu",bottom+9*size,size,0xfff6e3);
+        } else Studio_Label(r,UI_HINT,"A800 Remake Studio",h/2-12*size);
+        Studio_Label(r,UI_HINT,armed ? "Recording ready   ·   Ctrl+R to cancel" :
+                     "Ctrl + Shift + F1   ·   Menu",bottom+6*size);
         unsigned alpha=age<FADE_IN_MS ? 255-255*age/FADE_IN_MS :
             age>SPLASH_MS-FADE_OUT_MS ? 255*(age+FADE_OUT_MS-SPLASH_MS)/FADE_OUT_MS : 0;
         SDL_SetRenderDrawColor(r,7,12,36,alpha);
@@ -206,26 +203,9 @@ static void studio_overlay(SDL_Renderer *r,int splash,SDL_Texture *logo,Uint64 a
         if (texture) SDL_RenderCopy(r,texture,NULL,&dst);
         SDL_SetRenderDrawColor(r,7,12,36,209);
         SDL_RenderFillRect(r,NULL);
-        int y=h/2;
-        int available=studio_package();
-        int pending=studio_view.intent==WANT_ENHANCED && studio_view.phase!=ENHANCED_VIEW;
-        int enhanced=studio_view.phase==ENHANCED_VIEW || studio_view.phase==REVEAL;
-        const char *rows[STUDIO_ROWS]={
-            pending ? "Display mode: Enhanced pending" :
-            enhanced ? "Display mode: Enhanced" : "Display mode: 8bit",
-            VIDEOMODE_windowed ? "Fullscreen: Off" : "Fullscreen: On",
-            "Quit"
-        };
-        studio_text(r,"A800 Remake Studio",y-46*size,size,0xfff6e3);
-        for (int i=0;i<STUDIO_ROWS;i++) {
-            char line[48];
-            snprintf(line,sizeof line,"%c %-30s",i==selected ? '>' : ' ',rows[i]);
-            studio_text(r,line,y+(i*16-20)*size,size,
-                i==STUDIO_DISPLAY && !available ? 0x9295a5 :
-                i==selected ? 0xffca08 : 0xfff6e3);
-        }
-        if (!available) studio_text(r,"No matching package",y+26*size,size,0x9295a5);
-        studio_text(r,"Up/Down   Enter   Esc Close",y+40*size,size,0xfff6e3);
+        const char *mode=studio_view.phase==ENHANCED_VIEW || studio_view.phase==REVEAL ?
+            "Enhanced" : studio_view.intent==WANT_ENHANCED ? "Pending" : "8bit";
+        Studio_Card(r,selected,studio_package() ? mode : NULL,!VIDEOMODE_windowed,Movie_Active());
     }
     SDL_RenderPresent(r);
     SDL_SetRenderDrawBlendMode(r,SDL_BLENDMODE_NONE);
@@ -242,8 +222,8 @@ static int studio_modal(int splash)
     SDL_Texture *logo=splash ? studio_logo(r) : NULL;
     int quit=0,done=0,resize=0;
     int first=studio_package() ? STUDIO_DISPLAY : STUDIO_FULLSCREEN;
-    int selected=first,toggle_fullscreen=0;
-    studio_overlay(r,splash,logo,0,selected);
+    int selected=first,toggle_fullscreen=0,armed=0;
+    studio_overlay(r,splash,logo,0,selected,armed);
     uint64_t start=studio_ms();
     while (!done) {
         SDL_Event e;
@@ -256,6 +236,10 @@ static int studio_modal(int splash)
             SDL_Keycode key=e.key.keysym.sym;
             if (studio_chord(&e.key)) { menu_requested=splash; done=1; }
             else if (key==SDLK_ESCAPE || (splash && key==SDLK_SPACE)) done=1;
+            else if (key==SDLK_r && (e.key.keysym.mod&KMOD_CTRL)) {
+                if (splash) armed=!armed;
+                else { studio_record(); done=1; }
+            }
             else if (!splash && (key==SDLK_UP || key==SDLK_DOWN)) {
                 selected+=key==SDLK_UP ? -1 : 1;
                 if (selected<first) selected=STUDIO_ROWS-1;
@@ -263,6 +247,7 @@ static int studio_modal(int splash)
             }
             else if (key==SDLK_RETURN || key==SDLK_KP_ENTER) {
                 if (splash) done=1;
+                else if (selected==STUDIO_RECORD) { studio_record(); done=1; }
                 else if (selected==STUDIO_QUIT) quit=done=1;
                 else if (selected==STUDIO_FULLSCREEN) toggle_fullscreen=done=1;
                 else {
@@ -274,7 +259,7 @@ static int studio_modal(int splash)
         }
         uint64_t age=studio_ms()-start;
         if (done || (splash && age>=SPLASH_MS)) break;
-        studio_overlay(r,splash,logo,age,selected);
+        studio_overlay(r,splash,logo,age,selected,armed);
         SDL_Delay(10);
     }
     if (logo) SDL_DestroyTexture(logo);
@@ -285,6 +270,7 @@ static int studio_modal(int splash)
     }
     if (toggle_fullscreen && VIDEOMODE_ToggleWindowed())
         studio_save("ARS_PREF_FULLSCREEN",VIDEOMODE_windowed ? "off" : "on");
+    if (armed && !quit) studio_record();
     A2_ClearKeys();
     studio_view.running=0;
     if (resume && !quit) Sound_Continue();
@@ -295,7 +281,6 @@ int A2_Splash(void)
 {
     if (!studio_live || !SDL_VIDEO_renderer) return 1;
     if (studio_package() && getenv("ARS_START_8BIT")) studio_view.intent=WANT_ORIGINAL;
-    MEMORY_GetCharset(studio_font);
     return studio_modal(1);
 }
 

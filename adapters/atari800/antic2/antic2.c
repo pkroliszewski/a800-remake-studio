@@ -163,6 +163,10 @@ int A2_Key(const SDL_KeyboardEvent *key)
 {
     if (!(key->keysym.mod & KMOD_CTRL)) return 0;
     if (studio_live && !UI_is_active) {
+        if (key->keysym.sym==SDLK_r) {
+            if (!key->repeat) studio_record();
+            return 1;
+        }
         if (studio_chord(key)) {
             if (!key->repeat) menu_requested=1;
             return 1;
@@ -250,6 +254,7 @@ int A2_Wanted(void)
 
 void A2_Reset(void)
 {
+    Studio_ClearUI();
     memset(event_seen,0,sizeof event_seen);
     pending=ready=(CopyTag){0};
     ars_reset(&ars_live.session);
@@ -385,8 +390,13 @@ int A2_Display(SDL_Renderer *renderer)
         }
         if (studio_live && !UI_is_active) {
             studio_presented=1;
-            if (studio_view.intent==WANT_ENHANCED && studio_view.phase!=ENHANCED_VIEW)
-                studio_text(renderer,"Enhanced pending",dst.y+6,1,0xffca08);
+            if (Movie_Active()) Movie_Frame(pixels,w*scale,h*scale);
+            if (Movie_Active())
+                Studio_Label(renderer,UI_RECORDING,"Recording - CTRL+R to stop",0);
+            else if (Movie_Message())
+                Studio_Label(renderer,UI_NOTICE,Movie_Message(),0);
+            else if (studio_view.intent==WANT_ENHANCED && studio_view.phase!=ENHANCED_VIEW)
+                Studio_Label(renderer,UI_NOTICE,"Enhanced pending",0);
         }
         SDL_RenderPresent(renderer);
         ++shown;

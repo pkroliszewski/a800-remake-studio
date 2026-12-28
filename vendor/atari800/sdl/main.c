@@ -33,6 +33,8 @@
 #include "config.h"
 #if SDL2
 #include "antic2/antic2.h"
+#include "movie.h"
+#include "studio_ui.h"
 #endif
 #include <SDL.h>
 #include <stdio.h>
@@ -137,6 +139,8 @@ int PLATFORM_Exit(int run_monitor)
 		}
 	}
 
+	Movie_Stop();
+	Studio_ClearUI();
 	SDL_VIDEO_Exit();
 	Log_flushlog();
 
