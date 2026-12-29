@@ -18,7 +18,7 @@
 Atari800 runs the original 6502 game code, which still controls movement, timing and collisions. A800 Remake Studio reads the game’s memory and graphics data to identify the room, terrain and sprites. ANTIC-II draws replacement artwork at four times the original width and height, as shown in [H.E.R.O.](examples/hero/README.md) with artwork by **pkroliszewski**.
 
 <p align="center">
-  <strong><a href="#installation">Install</a> &nbsp;·&nbsp; <a href="#try-hero">Try H.E.R.O.</a> &nbsp;·&nbsp; <a href="#try-montezuma">Try Montezuma’s Revenge</a> &nbsp;·&nbsp; <a href="#documentation">Documentation</a> &nbsp;·&nbsp; <a href="#troubleshooting">Support</a> &nbsp;·&nbsp; <a href="#contribute">Contribute</a> &nbsp;·&nbsp; <a href="#sponsor">💗 Sponsor</a></strong>
+  <strong><a href="#installation">Install</a> &nbsp;·&nbsp; <a href="#try-hero">Try H.E.R.O.</a> &nbsp;·&nbsp; <a href="#documentation">Documentation</a> &nbsp;·&nbsp; <a href="#troubleshooting">Support</a> &nbsp;·&nbsp; <a href="#contribute">Contribute</a> &nbsp;·&nbsp; <a href="#sponsor">💗 Sponsor</a></strong>
 </p>
 
 <a id="sponsor"></a>
@@ -37,20 +37,6 @@ Atari800 runs the original 6502 game code, which still controls movement, timing
 </p>
 
 <p align="center">A800 Remake Studio is free and open source. Everyone gets the same features, downloads and game packages.</p>
-
-<a id="try-montezuma"></a>
-
-## Montezuma’s Revenge
-
-[![Jumping over the skull on the way to the silver key](examples/montezuma/media/silver-key.png)](examples/montezuma/README.md)
-
-The second playable example uses a character map to draw the temple and Player/Missile patterns to animate the explorer and enemies. [Explore the package](examples/montezuma/README.md) to see how neighboring tiles shape the masonry and how the room fades work.
-
-After [installation](#installation), place your own supported 16 KiB cartridge image at `local/montezuma.rom` and run the following command from the repository root.
-
-```bash
-./examples/montezuma/run.sh
-```
 
 ## Installation
 
@@ -94,7 +80,7 @@ python3 -B tests/probe.py
 
 This headless test generates a small 6502 program and a graphics package. Look for `PASS native without packages, identical original, scene replay`. To repeat the entire build and test in a disposable directory, run `python3 -B tests/acceptance.py`.
 
-Choose [H.E.R.O.](#try-hero) or [Montezuma’s Revenge](#try-montezuma) if you have the corresponding cartridge image, or [run the technical demo](#run-the-built-in-demo-without-a-game-rom) without one.
+If you have a supported cartridge image, [try H.E.R.O.](#try-hero). You can also [run the technical demo](#run-the-built-in-demo-without-a-game-rom) without a game ROM.
 
 <a id="try-hero"></a>
 
@@ -139,11 +125,10 @@ python3 -B studio/run.py --games build/demo/games --rom build/demo/probe.rom -xl
 
 You should see a teal square and a second square alternating between two colors. The probe demonstrates RAM and CPU observations, layer order and animation. On subsequent launches, run just the second command.
 
-You can also validate either graphics package without a cartridge. This checks the package and artwork without starting the game.
+You can validate the H.E.R.O. package and artwork without a cartridge or a running emulator.
 
 ```bash
 python3 -B studio/run.py --package examples/hero --check
-python3 -B studio/run.py --package examples/montezuma --check
 ```
 
 ## Try your own cartridge
@@ -185,7 +170,7 @@ Use `--native` for a session without the Studio presentation or graphics package
 
 Press **Ctrl+R** during play to start or stop recording. You can also use **Ctrl+Shift+F1** → **Record video from gameplay**. The red recording indicator in the upper-right corner is visible only while playing. To capture the entire transition to Enhanced, press **Ctrl+R** during the splash. Recording starts at the first game frame. Press the shortcut again during the splash to cancel.
 
-Studio writes an H.264 MP4 with AAC audio to `recordings/` in the checkout used to launch the game. The filename uses the ROM stem and local stop time in `YYYYMMDDHHMM` format, for example `montezuma_202612281530.mp4`. More recordings in the same minute get `_2`, `_3` and so on. Git ignores this folder.
+Studio writes an H.264 MP4 with AAC audio to `recordings/` in the checkout used to launch the game. The filename uses the ROM stem and local stop time in `YYYYMMDDHHMM` format, for example `game_202612281530.mp4`. More recordings in the same minute get `_2`, `_3` and so on. Git ignores this folder.
 
 The video follows the displayed 8bit or Enhanced game image before window scaling. Studio menus, notifications, and the recording indicator are excluded. Both menus pause gameplay. Audio comes directly from the emulated sound chip, even with playback disabled. Changing the audio sample rate, channel count or game image dimensions during capture ends the current clip. The recorder uses macOS system frameworks and requires no separate encoder installation.
 
@@ -193,7 +178,7 @@ The video follows the displayed 8bit or Enhanced game image before window scalin
 
 On a fresh install, **arrow keys** move the joystick on Port 1 and **Space** fires. Press **F4** for START (**Fn+F4** on some Macs).
 
-To remap the keys, press **F1** → **Controller Configuration**. Set **Port 1** to **Keyboard 1**, then open **configure details** directly below it. Select a direction or **Trigger** (fire) and press the new key. Return to the game to save your changes. Both example launchers share the same Atari800 settings, including joystick ports, key bindings and sound. You can also use **Save Configuration** in the F1 menu.
+To remap the keys, press **F1** → **Controller Configuration**. Set **Port 1** to **Keyboard 1**, then open **configure details** directly below it. Select a direction or **Trigger** (fire) and press the new key. Return to the game to save your changes. Studio saves Atari800 settings across sessions, including joystick ports, key bindings and sound. You can also use **Save Configuration** in the F1 menu.
 
 On macOS, interactive Studio sessions use `~/Library/Application Support/A800 Remake Studio/atari800.cfg`. Studio imports the previous `private/atari.cfg` or `build/.atari800.cfg` on first launch if available. The old file stays intact. Automatic saving is enabled by default for the new profile. An explicit `-config` path uses a separate configuration.
 
@@ -230,14 +215,14 @@ The launcher selects an ARS1 package by the SHA-256 digest of the cartridge. A p
 - **scene4** supports character maps, neighborhood rules, palette variants, animated textures and Player/Missile atlases. Package authors identify the relevant memory locations and masks.
 - **bands4** contains specialized terrain and lighting logic from the first prototype. It still assumes a particular screen layout.
 
-The public release includes the CLI, source code, synthetic examples and graphics packages for H.E.R.O. and Montezuma’s Revenge. Game ROMs stay local. The [web IDE](docs/ide.md) and [diagnostics API](docs/diagnostics-api.md) are proposals. No AI service is required.
+The public release includes the CLI, source code, synthetic examples and the H.E.R.O. graphics package. Game ROMs stay local. The [web IDE](docs/ide.md) and [diagnostics API](docs/diagnostics-api.md) are proposals. No AI service is required.
 
 ## Documentation
 
 | Task | Start here |
 | --- | --- |
 | Create a graphics package | [Authoring guide](USER.AGENTS.md) and [layer reference](docs/scene4.md) |
-| Try an example | [H.E.R.O. case study](examples/hero/README.md), [Montezuma’s Revenge](examples/montezuma/README.md) and [6502 probe](examples/probe/README.md) |
+| Try an example | [H.E.R.O. case study](examples/hero/README.md) and [6502 probe](examples/probe/README.md) |
 | Follow development | [IDE roadmap](docs/ide.md) and [changelog](CHANGELOG.md) |
 | Capture and replay a frame | [Developer guide](docs/getting-started.md) |
 | Trace a rendered frame | [Architecture](docs/architecture.md) and [prototype notes](docs/prototype.md) |

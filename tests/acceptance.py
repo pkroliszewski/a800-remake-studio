@@ -19,8 +19,6 @@ with tempfile.TemporaryDirectory(prefix='studio-accept-') as name:
     original=fingerprints()
     python('studio/run.py','--package','examples/hero','--check')
     print('PASS H.E.R.O. artwork package without a cartridge',flush=True)
-    python('studio/run.py','--package','examples/montezuma','--check')
-    print('PASS Montezuma artwork package without a cartridge',flush=True)
     python('tests/probe.py')
     # SDL2 keycodes for Keyboard 1 on the first port of a clean install.
     config=(clean/'build/.atari800.cfg').read_text().splitlines()
