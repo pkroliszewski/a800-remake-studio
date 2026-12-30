@@ -85,6 +85,13 @@ int main(void)
     assert(AT(0,0)==0xff204060 && AT(1,0)==0xff000002);
     assert(out[1]==0xff90a0b0 && out[9]==0xff000099);
     assert(current.raster[0]==0xff00000a);
+    /* A foreground replacement must not inherit the ink phase beneath it. */
+    SceneLayer sprite={0};
+    sprite.s=(LayerSpec){.kind=4,.w=3,.h=1,.key=1};
+    sprite.keys[0]=10;
+    sprite.colors=1;
+    scene_draw(&sprite,backdrop,out,0,0,0);
+    assert(AT(0,0)==0xff204060 && AT(1,0)==0xff204060 && AT(2,0)==0xff000099);
     current.ram[0]=0;
     scene_render(out);
     assert(AT(0,0)==0xff00000a && out[1]==0xff00000a);

@@ -1,4 +1,4 @@
-/* ASC1 through ASC7 carries data only. ASR1 saves only requested RAM cells. */
+/* ASC1 through ASC9 carries data only. ASR1 saves only requested RAM cells. */
 #ifndef ARS_SCENE_RUNTIME_H
 #define ARS_SCENE_RUNTIME_H
 #include "observer.h"
@@ -52,6 +52,7 @@ typedef struct {
 static SceneTransition fade;
 static ScenePlan scene;
 static SceneFrame current;
+#include "panorama.h"
 
 static int load_scene(const char *path)
 {
@@ -63,7 +64,9 @@ static int load_scene(const char *path)
     TAKE(magic,4);
     TAKE(&scene.observations,4);
     TAKE(&scene.count,4);
-    int atlas=!memcmp(magic,"ASC7",4);
+    int lit=!memcmp(magic,"ASC9",4);
+    int panorama=lit || !memcmp(magic,"ASC8",4);
+    int atlas=panorama || !memcmp(magic,"ASC7",4);
     int erase_plan=atlas || !memcmp(magic,"ASC6",4);
     int materials=erase_plan || !memcmp(magic,"ASC5",4);
     int probes=materials || !memcmp(magic,"ASC4",4);
@@ -250,6 +253,8 @@ static int load_scene(const char *path)
         if ((g->kind!=1 && g->kind!=3 && g->kind!=5) || g->px || g->py ||
             l->sample_x>=g->w || l->sample_y>=g->h) goto fail;
     }
+    if (panorama && !pano_load(f,&budget,lit)) goto fail;
+    if (lit && !load_light(f,&budget)) goto fail;
     if (fgetc(f)!=EOF || ferror(f)) goto fail;
     fclose(f);
     return 1;
@@ -271,6 +276,7 @@ static int compatible_scene(void)
 
 /* Only remove visible inks of positively matched sprites. Never modify ASR1. */
 static uint32_t base_raster[336*240];
+enum { RESTORED_PM=1, RESTORED_GRID=2 };
 static unsigned char restored[336*240];
 
 static int grid_ink(const SceneLayer *layer,unsigned ink,int prepare,unsigned pos)
@@ -280,7 +286,7 @@ static int grid_ink(const SceneLayer *layer,unsigned ink,int prepare,unsigned po
         if (ink==pair[0]) {
             if (prepare) {
                 base_raster[pos]=0xff000000|pair[1];
-                restored[pos]=1;
+                restored[pos]|=RESTORED_GRID;
             }
             return 1;
         }
@@ -299,6 +305,7 @@ static int owns_ink(const SceneLayer *layer,unsigned ink)
 static void scene_draw(const SceneLayer *layer,const uint32_t *art,uint32_t *out,int x,int y,int mirror)
 {
     const LayerSpec *s=&layer->s;
+    Glint g=light.energy>0 ? light_glint(layer,x,y) : (Glint){-1,0,0,0};
     unsigned pitch=4*s->w*(s->kind>=5 ? layer->nx : 1);
     for (int j=0;j<(int)s->h*4;j++) {
         int row=y*4+j;
@@ -313,19 +320,24 @@ static void scene_draw(const SceneLayer *layer,const uint32_t *art,uint32_t *out
             } else if (!s->kind && restored[pos]) {
                 if (s->key<0x1000000 && (base_raster[pos]&0xffffff)!=s->key) continue;
             } else if (s->kind==4) {
-                if (ink!=s->key && !owns_ink(layer,ink)) continue;
+                /* A masked glyph now belongs to the replacement layer below
+                   this sprite. Its original flashing ink cannot gate the sprite. */
+                if (!(restored[pos]&RESTORED_GRID) && ink!=s->key && !owns_ink(layer,ink)) continue;
             } else if ((base_raster[pos]==current.raster[pos] || s->kind==2) &&
                        !(s->kind && layer->selected && ink==layer->swatch[layer->selected-1])) {
                 if (s->key<0x1000000 && ink!=s->key) continue;
                 if (s->kind!=5 && layer->colors && !owns_ink(layer,ink)) continue;
             }
             uint32_t c=art[j*pitch+(mirror ? 4*s->w-1-k : (unsigned)k)],alpha=c>>24,*dst=out+row*1344+col;
-            if (!alpha) continue;
-            if (alpha==255) { *dst=c; continue; }
-            uint32_t result=0xff000000;
-            for (int shift=0;shift<24;shift+=8)
-                result|=((((c>>shift)&255)*alpha+((*dst>>shift)&255)*(255-alpha)+127)/255)<<shift;
-            *dst=result;
+            if (g.x>=0 && alpha) c=light_band(c,&g,k,j);
+            if (alpha==255) *dst=c;
+            else if (alpha) {
+                uint32_t result=0xff000000;
+                for (int shift=0;shift<24;shift+=8)
+                    result|=((((c>>shift)&255)*alpha+((*dst>>shift)&255)*(255-alpha)+127)/255)<<shift;
+                *dst=result;
+            }
+            if (g.star>=.005) *dst=light_star(*dst,&g,k,j);
         }
     }
 }
@@ -363,7 +375,7 @@ static void scene_atlas(const SceneLayer *layer,uint32_t *out,int x,int y,int pr
                 atlas_coverage[pos]|=channel;
                 if ((p->other[bit/8]&flag) && !(atlas_coverage[pos]&~channel)) continue;
                 base_raster[pos]=0xff000000|s->key;
-                restored[pos]=1;
+                restored[pos]|=RESTORED_PM;
             }
         } else {
             unsigned phase=(pose->frame+(s->mask ? current.frame/s->period : 0))%layer->nx;
@@ -448,7 +460,9 @@ static unsigned scene_material(const SceneLayer *layer,int x,int y)
 
 static void scene_pass(uint32_t *out,int prepare)
 {
-    for (unsigned n=0;n<scene.count;n++) {
+    unsigned start=!prepare && pano_moving() ? pano.clip.before : 0;
+    for (unsigned n=start;n<scene.count;n++) {
+        if (!prepare && pano.back && n==pano.clip.before) pano_draw(out,base_raster);
         SceneLayer *layer=scene.layer+n;
         LayerSpec *s=&layer->s;
         if (prepare && s->kind!=6 && !layer->erasures && s->kind!=4 && s->kind!=5) continue;
@@ -520,6 +534,7 @@ static void scene_pass(uint32_t *out,int prepare)
 }
 static void scene_render(uint32_t *out)
 {
+    light_begin(pano_moving());
     memset(atlas_coverage,0,sizeof atlas_coverage);
     memset(restored,0,sizeof restored);
     memcpy(base_raster,current.raster,sizeof base_raster);

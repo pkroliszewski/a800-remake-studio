@@ -4,7 +4,7 @@
 #include <time.h>
 
 /* The emulated sample count is the timeline, independent of display refresh,
-   hardware buffering and time spent in either menu. */
+   hardware buffering and display size. Recorded UI pauses add silence. */
 static AVAssetWriter *writer;
 static AVAssetWriterInput *video, *audio;
 static AVAssetWriterInputPixelBufferAdaptor *adaptor;
@@ -174,6 +174,21 @@ void Movie_Audio(const void *pcm,unsigned samples,unsigned hz,unsigned count,uns
             return;
         }
         cursor+=samples/count;
+    }
+}
+
+void Movie_PauseAudio(unsigned ms)
+{
+    static int16_t silence[4096];
+    static unsigned remainder;
+    if (!ms) { remainder=0; return; }
+    if (!writer || !rate || !channels || channels>2) return;
+    unsigned samples=(rate*ms+remainder)/1000;
+    remainder=(rate*ms+remainder)%1000;
+    while (samples && writer) {
+        unsigned n=MIN(samples,4096/channels);
+        Movie_Audio(silence,n*channels,rate,channels,2);
+        samples-=n;
     }
 }
 

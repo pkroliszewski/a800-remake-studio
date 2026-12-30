@@ -312,7 +312,7 @@ void StateSav_SaveFNAME(const char *filename)
 	namelen = strlen(filename);
 	/* Save the length of the filename, followed by the filename */
 	StateSav_SaveUWORD(&namelen, 1);
-	StateSav_SaveUBYTE((const UBYTE *) filename, namelen);
+	if (namelen) StateSav_SaveUBYTE((const UBYTE *) filename, namelen);
 }
 
 void StateSav_ReadFNAME(char *filename)
@@ -324,7 +324,7 @@ void StateSav_ReadFNAME(char *filename)
 		Log_print("Filenames of %d characters not supported on this platform", (int) namelen);
 		return;
 	}
-	StateSav_ReadUBYTE((UBYTE *) filename, namelen);
+	if (namelen) StateSav_ReadUBYTE((UBYTE *) filename, namelen);
 	filename[namelen] = 0;
 }
 

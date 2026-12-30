@@ -42,11 +42,28 @@ def readiness(manifest):
         result+=struct.pack('<HBB',addr,lo,number(check[2],lo,255))
     return result
 
+def check_warps(warps):
+    """Manual debugger presets only. No scripts, expressions or callbacks."""
+    if not isinstance(warps,dict) or len(warps)>16:
+        raise ValueError('invalid warps')
+    for name,pairs in warps.items():
+        if not re.fullmatch('[a-z][a-z0-9_-]{0,23}',name) or not isinstance(pairs,list) or not 1<=len(pairs)<=16:
+            raise ValueError('invalid warp')
+        seen=set()
+        for pair in pairs:
+            if not isinstance(pair,list) or len(pair)!=2 or any(type(n)!=int for n in pair):
+                raise ValueError('invalid warp pair')
+            addr,value=pair
+            if addr in seen or not 0<=addr<32768 or not 0<=value<=255:
+                raise ValueError('invalid warp byte')
+            seen.add(addr)
+
 def identify(base):
     m=read(base,'manifest.json')
     if m['format']!='ARS1' or not re.fullmatch('[a-z0-9._-]+',m['id']) or not re.fullmatch('[0-9a-f]{64}',m['sha256']):
         raise ValueError('invalid ARS1 identity')
     number(m['cartType'],1,255)
+    check_warps(m.get("metadata",{}).get("warps",{}))
     readiness(m)
     return m
 

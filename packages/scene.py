@@ -25,7 +25,7 @@ def autotile(layer):
 
 def encode_scene(base):
     data=read(base,'scene.json')
-    if set(data)-{'observations','layers','capture','transition'}:
+    if set(data)-{'observations','layers','capture','transition','panorama'}:
         raise ValueError('expected observations and layers')
     obs=data['observations']
     number(len(obs),0,64)
@@ -53,7 +53,7 @@ def encode_scene(base):
             number(x,0,335)
             number(y,0,239)
             blob+=words(x,y,number(w,1,336-x),number(h,1,240-y))
-    atlas=any(l.get('kind')=='pm_atlas' for l in layers)
+    atlas='panorama' in data or any(l.get('kind')=='pm_atlas' for l in layers)
     erase=atlas or any('erase' in l for l in layers)
     materials=erase or any('materials' in l for l in layers)
     use_probe=materials or any('probe' in l for l in layers)
@@ -267,4 +267,11 @@ def encode_scene(base):
             blob+=words(size)+png
             if len(blob)>67108864:
                 raise ValueError('scene too large')
+    if 'panorama' in data:
+        from packages.panorama import encode
+        extra,lit=encode(base,data['panorama'],layers,67108864-decoded)
+        blob[:4]=b'ASC9' if lit else b'ASC8'
+        blob+=extra
+        if len(blob)>67108864:
+            raise ValueError('scene too large')
     return bytes(blob)

@@ -73,13 +73,18 @@ with tempfile.TemporaryDirectory() as work:
     folder=Path(work)/'A800 Remake Studio'
     env={}
     assert load_preferences(env,folder)=='-windowed' and 'ARS_START_8BIT' not in env
+    assert 'ARS_RECORD_UI' not in env
+    Path(env['ARS_PREF_OVERLAYS']).write_text('on')
     Path(env['ARS_PREF_FULLSCREEN']).write_text('on')
     Path(env['ARS_PREF_DISPLAY']).write_text('8bit')
     saved={}
     assert load_preferences(saved,folder)=='-fullscreen' and saved['ARS_START_8BIT']=='1'
+    assert saved['ARS_RECORD_UI']=='1'
+    Path(saved['ARS_PREF_OVERLAYS']).write_text('off')
     Path(saved['ARS_PREF_DISPLAY']).write_text('Enhanced')
     restored={}
     assert load_preferences(restored,folder)=='-fullscreen' and 'ARS_START_8BIT' not in restored
+    assert 'ARS_RECORD_UI' not in restored
     Path(saved['ARS_PREF_FULLSCREEN']).write_text('invalid')
     assert load_preferences({},folder)=='-windowed'
 print('PASS per-user display preferences and fallback')

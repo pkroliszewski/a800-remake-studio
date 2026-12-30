@@ -169,3 +169,63 @@ Each check is an inclusive `[RAM address, minimum byte, maximum byte]` range. Al
 The compiler emits a separate little-endian ARV1 record for interactive use. Its header contains magic, a 16-bit room address (65535 for absent), an 8-bit minimum pattern count and an 8-bit check count. Each check contains a 16-bit address and two bytes. Both compiler and loader reject out-of-range addresses (valid 0–49151), duplicate checks and inverted ranges. No changes to ASC, ASR1 or ARF1 are needed.
 
 Legacy scene4 packages without explicit evidence stay in Original during interactive play. Legacy bands4 can use verified terrain, viewport and slot evidence. For games that reuse playable geometry in attract mode, provide a gameplay check as well. During startup, Studio tracks the map but suppresses package fades. Once Enhanced is active, the package controls its usual fade-out, hold and fade-in. A uniform watched region with no visible Player/Missile patterns is treated as a cleared reset map. Other rooms can finish the hold after the configured quiet period even if they lack the first room’s startup markers. The package limit still bounds the hold. Missing startup markers never switch the player back to Original after handoff.
+
+## Counter-driven panoramas · ASC8
+
+An optional top-level `panorama` in scene.json enables a stationary backdrop
+and a scrolling scene.
+Players before 0.2.3 need an upgrade. Without this block the compiler continues
+to emit the earliest suitable ASC revision.
+
+- `clip` gives x, y, width and height in 1344 × 960 output pixels. `before`
+  is the index of the first foreground layer. Moving scenes replace the preceding
+  background layers. Keep all foreground objects after that boundary.
+- `still` and `moving` are lists of required [RAM address, byte] pairs.
+  The stationary plane uses the RGB key `key`. The `dark` pair selects
+  brightness `dim` on a 0–255 scale. Moving mode samples the background
+  ink at the upper left of the clip. Reserve that pixel for background.
+  Sprite erasure runs first and retains foreground ownership.
+- `timer` contains the coarse and fine remaining-time addresses, duration
+  and ticks per unit. The fine byte counts from the full rate down to one.
+  `finish` contains the stages-remaining address, within-stage position
+  address, stage count, start and end. Keep the stage byte above the count
+  during normal play. Freeze the timer during the finish.
+- `timeline` gives the timed share, total units and initial fade length.
+  `shade` gives the header height, gradient start and end, header strength
+  and initial darkness. `loading` identifies an inactive display page.
+  During continuous live playback the previous frame is retained for up to
+  30 frames while switching pages. Seeking discards this presentation hold.
+- `planes` lists the stationary image, one or more moving layers in draw
+  order, then the finishing image. Plane dimensions and positions are in
+  pixels relative to the clip. Vertical displacement equals `travel` times
+  progress, with smoothstep easing on the last plane. Each PNG is decoded,
+  mirrored if requested, premultiplied and resized at load time. The runtime
+  interpolates fractional rows without wrapping. The 64 MiB decoded plan
+  budget includes the resized planes.
+
+The additional RAM bytes use the existing ASR1 capture mask. A legacy capture
+without these signals uses the existing layers. No host clock or persistent
+animation state is required.
+
+## Screen lighting and tile highlights · ASC9
+
+An optional `panorama.sunlight` block enables an RGB Screen pass. The
+`before` index is zero-based in the original plane list. The light texture
+spans the clip, using `y` and `travel` in output pixels. Black contributes
+no light. The renderer preserves destination alpha and draws later planes,
+foreground objects and HUD glyphs normally.
+
+The `minimum` coarse count is inclusive. `ticksPerSecond` converts timer
+ticks to animation time. The `flashRegister` byte is captured for diagnostics.
+Exposure follows the continuous timer independently of the random ink phase.
+`tiles` lists four 8 × 8 masked grid layers in reading order. Their shared
+origin drives a diagonal band inside the sprite alpha and a small crown
+sparkle. Keep both source inks in each grid's erase mapping.
+
+The compiler emits ASC8 if the optional file is absent. Other invalid
+resources still fail validation. ASC9 uses the ASC8 plane layout with an
+additional representation for a shared opaque, unscaled image. A zero PNG
+length is followed by the layer index. The plane list ends with eight
+little-endian words (insertion index, phase address, minimum, tick rate,
+four tile indices) and the light plane. Shared textures count only once
+against the 64 MiB decoded budget. Earlier plans retain their original format.

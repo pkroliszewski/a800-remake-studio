@@ -16,3 +16,6 @@ cc -std=c99 -O2 -I. -Iadapters/atari800/antic2 tests/repeat.c renderer/layers.c 
 build/test-repeat
 cc -std=c99 -Wall -Wextra -Werror -I. tests/presentation.c -o build/test-presentation
 build/test-presentation
+python3 -B tests/portable.py
+cc -std=c99 -O2 -I. -Iadapters/atari800/antic2 tests/panorama.c renderer/layers.c $(pkg-config --cflags --libs libpng) -o build/test-panorama
+build/test-panorama

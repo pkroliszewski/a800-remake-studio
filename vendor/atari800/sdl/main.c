@@ -243,6 +243,11 @@ int main(int argc, char **argv)
 		}
 #endif
 		SDL_INPUT_Mouse();
+#ifdef ARS_ANDROID
+        /* Merge touch input after SDL has rebuilt the keyboard console bits. */
+        extern int ARS_StartFrame(void);
+        if (ARS_StartFrame()) INPUT_key_consol &= ~INPUT_CONSOL_START;
+#endif
 		Atari800_Frame();
 		if (Atari800_display_screen)
 			PLATFORM_DisplayScreen();

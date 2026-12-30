@@ -1,5 +1,12 @@
 {
   "format": "ARS1",
+  "metadata": {
+    "author": "Przemysław Króliszewski",
+    "version": "0.2.2",
+    "homepage": "https://github.com/pkroliszewski/a800-remake-studio",
+    "credits": ["Replacement artwork by Przemysław Króliszewski"],
+    "originalGame": {"title": "H.E.R.O."}
+  },
   "id": "local.hero",
   "sha256": "43688ed4196d2995e1d4807b3eebb0abcd590639b1c7ae9b3f12a63f14d66798",
   "cartType": 2,

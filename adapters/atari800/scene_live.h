@@ -35,7 +35,10 @@ static int scene_present(void)
         }
     }
     for (unsigned i=0;i<RAM_LIMIT;i++)
-        if (scene.requested[i]) current.ram[i]=MEMORY_mem[i];
+        if (scene.requested[i] || pano.requested[i]) {
+            current.requested[i]=1;
+            current.ram[i]=MEMORY_mem[i];
+        }
     for (int i=0;;i++) {
         A2_Pattern p;
         int status=A2_GetPattern(i,&p);
@@ -45,7 +48,25 @@ static int scene_present(void)
         current.pm[current.count++]=p;
     }
     int active=!studio_live || studio_view.finished;
-    scene_replaced=scene_present_transition(output,active);
+    /* The game can build a new map while displaying its previous page.
+       Hold only consecutive frames at the scroll boundary, never after a seek. */
+    static unsigned previous_frame,held_frames;
+    static int scrolling,shown;
+    int continuous=shown && current.frame==previous_frame+1u;
+    previous_frame=current.frame;
+    if (!continuous) scrolling=0;
+    int moving=pano_matches(&pano.moving);
+    if (active && continuous && (moving || scrolling) &&
+        current.ram[pano.clip.page]==pano.clip.busy && held_frames<30) {
+        ++held_frames;
+        scene_replaced=0;
+        scene_saved=1;
+        return 1;
+    }
+    held_frames=0;
+    shown=active;
+    scene_replaced=scene_present_transition(output,active && !moving && !scrolling);
+    scrolling=moving;
     scene_saved=1;
     return 1;
 }

@@ -1,9 +1,10 @@
 """Select a local game package by verified cartridge digest."""
 from pathlib import Path
-import sys,os,hashlib,tempfile,argparse
+import json,sys,os,hashlib,tempfile,argparse
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
-from packages.game import identify,select,bands,readiness
+from packages.game import identify,bands,readiness
+from packages.portable import catalog,read_package
 
 def cache(blob,suffix):
     (root/'build').mkdir(exist_ok=True)
@@ -31,6 +32,8 @@ def load_preferences(env,folder):
         except OSError as error:
             print(f'Studio: cannot read {name}: {error}',file=sys.stderr)
             return False
+    if selected('overlays',b'on'):
+        env['ARS_RECORD_UI']='1'
     if selected('display',b'8bit'):
         env['ARS_START_8BIT']='1'
     return '-fullscreen' if selected('fullscreen',b'on') else '-windowed'
@@ -84,7 +87,10 @@ def main():
         rom=args.rom.resolve(strict=True)
         digest=hashlib.sha256(rom.read_bytes()).hexdigest()
         if not base and not args.native:
-            base=select(args.games,digest)
+            found=[p for p,m in catalog(args.games) if m['sha256']==digest]
+            if len(found)>1:
+                raise ValueError('ambiguous SHA-256 match')
+            base=found[0] if found else None
     if not base and not args.native:
         if args.replay or args.check:
             raise ValueError('no matching package')
@@ -94,13 +100,19 @@ def main():
     opts=[]
     if not args.native:
         base=base.resolve()
-        m=identify(base)
+        portable=base.is_file()
+        if portable:
+            m,settings=read_package(base,cache)
+            env.update(settings)
+        else:
+            m=identify(base)
         if digest and m['sha256']!=digest:
             raise ValueError('wrong cartridge')
         print('ARS',m['id'],m['renderer'],flush=True)
         if m['renderer']=='scene4':
             from packages.scene import encode_scene
-            env['ARS_SCENE']=cache(encode_scene(base),'.asc')
+            if not portable:
+                env['ARS_SCENE']=cache(encode_scene(base),'.asc')
             if args.check:
                 os.execve(root/'build/replay',['replay','--validate'],env)
             if args.replay:
@@ -109,8 +121,11 @@ def main():
             if not args.check:
                 env['ARS_CART']=str(rom)
         elif m['renderer']=='bands4':
-            settings,images=bands(base,m,cache)
-            env.update(settings)
+            if portable:
+                images=[env['ARS_GALLERY'],env['ARS_DEEP']]
+            else:
+                settings,images=bands(base,m,cache)
+                env.update(settings)
             if args.check:
                 run=[root/'build/replay',env['ARS_PLAN'],'--validate','unused',*images]
                 os.execve(run[0],run,env)
@@ -133,6 +148,10 @@ def main():
     if interactive:
         parent=Path.home()/('Library/Application Support' if sys.platform=='darwin' else '.config')
         window=load_preferences(env,parent/'A800 Remake Studio')
+        states=parent/'A800 Remake Studio'/'states'/digest
+        states.mkdir(parents=True,exist_ok=True,mode=0o700)
+        env['ARS_STATES']=str(states)
+        env['ARS_WARPS']=json.dumps(m.get('metadata',{}).get('warps',{}),separators=(',',':'))
         env['ARS_RECORDINGS']=str(root/'recordings')
         env['ARS_ROM_NAME']=args.rom.name
         env['ARS_LOGO']=str(root/'docs/assets/on-dark.png')

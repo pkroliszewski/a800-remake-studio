@@ -735,3 +735,10 @@
 /* Define to empty if the keyword 'volatile' does not work. Warning: valid
    code using 'volatile' can become incorrect without. Disable with care. */
 /* #undef volatile */
+
+/* The NDK build uses the SDL frontend and system zlib. */
+#ifdef ARS_ANDROID
+#undef MONITOR_READLINE
+#undef AUDIO_CODEC_MP3
+#undef HAVE_TMPNAM
+#endif

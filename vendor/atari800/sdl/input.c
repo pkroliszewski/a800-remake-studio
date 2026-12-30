@@ -2665,8 +2665,14 @@ static int single_stick_port(int num) {
 	return port;
 }
 
+#ifdef ARS_ANDROID
+extern int ARS_Controls(void);
+#endif
 int PLATFORM_PORT(int num)
 {
+#ifdef ARS_ANDROID
+    if (num == 0 && (ARS_Controls() & 15)) return 0xff ^ (ARS_Controls() & 15);
+#endif
 #ifdef DONT_DISPLAY
 	return 0xff;
 #else
@@ -2677,6 +2683,9 @@ int PLATFORM_PORT(int num)
 
 int PLATFORM_TRIG(int num)
 {
+#ifdef ARS_ANDROID
+    if (num == 0 && (ARS_Controls() & 16)) return 0;
+#endif
 #ifdef DONT_DISPLAY
 	return 1;
 #else

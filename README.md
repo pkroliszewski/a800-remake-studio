@@ -40,7 +40,9 @@ Atari800 runs the original 6502 game code, which still controls movement, timing
 
 ## Installation
 
-The **0.1.0 Developer Preview** builds from source on **macOS with Apple Silicon**. It runs from the cloned folder. The build writes executables to `build/`, so you can keep the installation in your home directory.
+The [portable player preview](docs/portable.md) adds a macOS DMG, an experimental ARM64 Android APK and a shared `.a8rs` format. Build locally, scan your ROM folder, then choose a game. Both players include the H.E.R.O. artwork package. Supply your own matching cartridge image.
+
+The **0.2.6 Developer Preview** builds from source on **macOS with Apple Silicon**. It runs from the cloned folder. The build writes executables to `build/`, so you can keep the installation in your home directory.
 
 ### 1. Install the prerequisites
 
@@ -80,7 +82,7 @@ python3 -B tests/probe.py
 
 This headless test generates a small 6502 program and a graphics package. Look for `PASS native without packages, identical original, scene replay`. To repeat the entire build and test in a disposable directory, run `python3 -B tests/acceptance.py`.
 
-If you have a supported cartridge image, [try H.E.R.O.](#try-hero). You can also [run the technical demo](#run-the-built-in-demo-without-a-game-rom) without a game ROM.
+Choose [H.E.R.O.](#try-hero) if you have the corresponding cartridge image, or [run the technical demo](#run-the-built-in-demo-without-a-game-rom) without one.
 
 <a id="try-hero"></a>
 
@@ -125,7 +127,7 @@ python3 -B studio/run.py --games build/demo/games --rom build/demo/probe.rom -xl
 
 You should see a teal square and a second square alternating between two colors. The probe demonstrates RAM and CPU observations, layer order and animation. On subsequent launches, run just the second command.
 
-You can validate the H.E.R.O. package and artwork without a cartridge or a running emulator.
+You can also validate the H.E.R.O. graphics package without a cartridge. This checks the package and artwork without starting the game.
 
 ```bash
 python3 -B studio/run.py --package examples/hero --check
@@ -158,6 +160,7 @@ Press **Ctrl+Shift+F1** for the Studio menu. On a Mac with media keys, hold **Fn
 - **Display mode** toggles **8bit** and **Enhanced**. Select it again to cancel a pending switch. Without a matching package this row is disabled.
 - **Fullscreen** toggles full screen on or off.
 - **Record video from gameplay** starts an MP4 recording. The same row becomes **Stop recording**.
+- **Settings → Recording → Record UI overlays** toggles the Studio menu, developer console and live watches in MP4 recordings.
 - **Quit** saves any active recording and exits the emulator.
 
 Studio remembers the display mode and fullscreen settings across games for your user account. On macOS, they live in `~/Library/Application Support/A800 Remake Studio/`. Fullscreen applies from the splash onward. Choosing **8bit** skips the automatic reveal until you select **Enhanced** again. The `-windowed` and `-fullscreen` flags override the saved window mode for one launch.
@@ -166,19 +169,48 @@ Studio remembers the display mode and fullscreen settings across games for your 
 
 Use `--native` for a session without the Studio presentation or graphics package. Package authors can define [readiness checks](docs/scene4.md#interactive-readiness).
 
+## Developer console on macOS
+
+Press the **backtick / tilde** key during play. The game and audio pause.
+Type **help**, press **Enter** to run a command, use **↑ / ↓** for history and **Esc** to resume.
+By default, recordings exclude the console and live watches. The backtick now opens the console
+in Studio. Hold **Ctrl** with it to pass the modified key to Atari800.
+
+| Command | Effect |
+| --- | --- |
+| `peek $80` | Read a RAM or ROM byte in hex and decimal. |
+| `poke $80 9` | Change a writable RAM byte. Save first. Invalid edits can crash the game. |
+| `watch $80 $81` / `watch off` | Show up to four live bytes or hide the overlay. |
+| `save start` / `load start` | Replace a local snapshot or restore it and resume. |
+| `warp` / `warp entrance` | List package destinations or apply one and resume. |
+| `resume` | Close the console. |
+
+Numbers default to decimal. Use `$` or `0x` for hexadecimal. Hardware I/O is excluded.
+Slots use 1–32 ASCII letters, digits, hyphens or underscores. They live under
+`~/Library/Application Support/A800 Remake Studio/states/<ROM SHA-256>/`.
+Use only your own states. Each warp replaces the **prewarp** slot, so use
+`load prewarp` to undo the last jump. Save a separate named slot before several jumps.
+
+Package authors can add an optional `metadata.warps` object to the source manifest.
+For example, `{"entrance":[[128,0],[129,20]]}` defines two decimal address/value pairs.
+Choose addresses for your own cartridge and include the game's room initialization flags.
+Use up to 16 names matching `[a-z][a-z0-9_-]{0,23}`, each with 1–16 distinct
+writable addresses below 32768 and byte values. No scripts run. Only an explicit
+warp command applies the edits.
+
 ## Record gameplay
 
 Press **Ctrl+R** during play to start or stop recording. You can also use **Ctrl+Shift+F1** → **Record video from gameplay**. The red recording indicator in the upper-right corner is visible only while playing. To capture the entire transition to Enhanced, press **Ctrl+R** during the splash. Recording starts at the first game frame. Press the shortcut again during the splash to cancel.
 
 Studio writes an H.264 MP4 with AAC audio to `recordings/` in the checkout used to launch the game. The filename uses the ROM stem and local stop time in `YYYYMMDDHHMM` format, for example `game_202612281530.mp4`. More recordings in the same minute get `_2`, `_3` and so on. Git ignores this folder.
 
-The video follows the displayed 8bit or Enhanced game image before window scaling. Studio menus, notifications, and the recording indicator are excluded. Both menus pause gameplay. Audio comes directly from the emulated sound chip, even with playback disabled. Changing the audio sample rate, channel count or game image dimensions during capture ends the current clip. The recorder uses macOS system frameworks and requires no separate encoder installation.
+The video follows the displayed 8bit or Enhanced game image before window scaling. **Settings → Recording → Record UI overlays** defaults to **Off**. Press **Enter** to toggle and **Esc** to go back. Studio saves this preference across games. With **On**, recordings include the Studio menu, console commands and live watches. Paused scenes retain their elapsed time with silence. With **Off**, these pauses are skipped. The recording indicator, notifications, splash and Atari800 F1 settings are always excluded. Audio comes directly from the emulated sound chip, even with playback disabled. Changing the audio sample rate, channel count or game image dimensions during capture ends the current clip. The recorder uses macOS system frameworks and requires no separate encoder installation.
 
 ## Keyboard controls
 
 On a fresh install, **arrow keys** move the joystick on Port 1 and **Space** fires. Press **F4** for START (**Fn+F4** on some Macs).
 
-To remap the keys, press **F1** → **Controller Configuration**. Set **Port 1** to **Keyboard 1**, then open **configure details** directly below it. Select a direction or **Trigger** (fire) and press the new key. Return to the game to save your changes. Studio saves Atari800 settings across sessions, including joystick ports, key bindings and sound. You can also use **Save Configuration** in the F1 menu.
+To remap the keys, press **F1** → **Controller Configuration**. Set **Port 1** to **Keyboard 1**, then open **configure details** directly below it. Select a direction or **Trigger** (fire) and press the new key. Return to the game to save your changes. Studio saves the following Atari800 settings, including joystick ports, key bindings and sound. You can also use **Save Configuration** in the F1 menu.
 
 On macOS, interactive Studio sessions use `~/Library/Application Support/A800 Remake Studio/atari800.cfg`. Studio imports the previous `private/atari.cfg` or `build/.atari800.cfg` on first launch if available. The old file stays intact. Automatic saving is enabled by default for the new profile. An explicit `-config` path uses a separate configuration.
 
@@ -222,6 +254,7 @@ The public release includes the CLI, source code, synthetic examples and the H.E
 | Task | Start here |
 | --- | --- |
 | Create a graphics package | [Authoring guide](USER.AGENTS.md) and [layer reference](docs/scene4.md) |
+| Build the macOS DMG or Android APK | [Portable players and the A8RS format](docs/portable.md) |
 | Try an example | [H.E.R.O. case study](examples/hero/README.md) and [6502 probe](examples/probe/README.md) |
 | Follow development | [IDE roadmap](docs/ide.md) and [changelog](CHANGELOG.md) |
 | Capture and replay a frame | [Developer guide](docs/getting-started.md) |
@@ -236,5 +269,7 @@ The public release includes the CLI, source code, synthetic examples and the H.E
 [Report installation bugs](https://github.com/pkroliszewski/a800-remake-studio/issues) or open a pull request with documentation fixes. See the [contribution guide](CONTRIBUTING.md) for clean installation tests, bug reports and graphics packages.
 
 ## License
+
+Created by **Przemysław Króliszewski**. In the portable player, open **Studio** on macOS or **Studio menu** on Android for About, Credits and offline license texts. Use the information button next to a game to see its package credits and cartridge fingerprint.
 
 A800 Remake Studio is distributed under [GNU GPL v3](LICENSE). See [third-party notices](THIRD_PARTY.md) for individual components. This is an independent project with no official affiliation with Atari.

@@ -161,8 +161,15 @@ void A2_Init(int *argc, char **argv)
 
 int A2_Key(const SDL_KeyboardEvent *key)
 {
+#ifndef ARS_ANDROID
+    if (studio_live && !UI_is_active && console_toggle(key)) {
+        if (!key->repeat) console_requested=menu_requested=1;
+        return 1;
+    }
+#endif
     if (!(key->keysym.mod & KMOD_CTRL)) return 0;
     if (studio_live && !UI_is_active) {
+#ifndef ARS_ANDROID
         if (key->keysym.sym==SDLK_r) {
             if (!key->repeat) studio_record();
             return 1;
@@ -171,6 +178,7 @@ int A2_Key(const SDL_KeyboardEvent *key)
             if (!key->repeat) menu_requested=1;
             return 1;
         }
+#endif
         if (key->keysym.sym==SDLK_F1 || key->keysym.sym==SDLK_F2) {
             if (!key->repeat && studio_package()) {
                 studio_view.intent=key->keysym.sym==SDLK_F1 ? WANT_ORIGINAL : WANT_ENHANCED;
@@ -324,6 +332,16 @@ int A2_Display(SDL_Renderer *renderer)
     int w = VIDEOMODE_src_width, h = VIDEOMODE_src_height, x, y;
     SDL_Rect dst = { VIDEOMODE_dest_offset_left, VIDEOMODE_dest_offset_top,
                      VIDEOMODE_dest_width, VIDEOMODE_dest_height };
+#ifdef ARS_ANDROID
+    /* Fit the full canvas between touch controls on wide displays. */
+    int width, height;
+    if (w>0 && h>0 && SDL_GetRendererOutputSize(renderer,&width,&height)==0) {
+        dst.w = SDL_min(width,height*w/h);
+        dst.h = dst.w*h/w;
+        dst.x = (width-dst.w)/2;
+        dst.y = (height-dst.h)/2;
+    }
+#endif
     Uint64 a,b,c,d;
     double ms;
     ++frames;
@@ -390,7 +408,14 @@ int A2_Display(SDL_Renderer *renderer)
         }
         if (studio_live && !UI_is_active) {
             studio_presented=1;
-            if (Movie_Active()) Movie_Frame(pixels,w*scale,h*scale);
+#ifndef ARS_ANDROID
+            last_game=pixels;
+            game_width=w*scale;
+            game_height=h*scale;
+            console_watch(renderer);
+            if (Movie_Active()) Movie_Frame(record_ui && watch_count ?
+                Studio_Compose(UI_WATCH,pixels,game_width,game_height) : pixels,game_width,game_height);
+#endif
             if (Movie_Active())
                 Studio_Label(renderer,UI_RECORDING,"Recording - CTRL+R to stop",0);
             else if (Movie_Message())

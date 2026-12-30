@@ -28,7 +28,28 @@ static void studio_save(const char *key,const char *value)
     free(tmp);
 }
 
-static int menu_requested,studio_presented;
+static int menu_requested,studio_presented,settings_page,record_ui;
+#ifndef ARS_ANDROID
+static const uint32_t *last_game;
+static unsigned game_width,game_height;
+static Uint64 ui_time;
+
+static void studio_pause_start(void)
+{
+    ui_time=SDL_GetTicks64();
+    Movie_PauseAudio(0);
+}
+
+static void studio_capture_ui(int kind)
+{
+    Uint64 now=SDL_GetTicks64();
+    if (!record_ui || !Movie_Active() || !last_game) { ui_time=now; return; }
+    if (now-ui_time<16) return;
+    Movie_PauseAudio((unsigned)SDL_min(now-ui_time,1000));
+    ui_time=now;
+    Movie_Frame(Studio_Compose(kind,last_game,game_width,game_height),game_width,game_height);
+}
+#endif
 static struct {
     uint16_t room;
     uint8_t patterns,count;
@@ -205,7 +226,10 @@ static void studio_overlay(SDL_Renderer *r,int splash,SDL_Texture *logo,Uint64 a
         SDL_RenderFillRect(r,NULL);
         const char *mode=studio_view.phase==ENHANCED_VIEW || studio_view.phase==REVEAL ?
             "Enhanced" : studio_view.intent==WANT_ENHANCED ? "Pending" : "8bit";
-        Studio_Card(r,selected,studio_package() ? mode : NULL,!VIDEOMODE_windowed,Movie_Active());
+        Studio_Card(r,selected,studio_package() ? mode : NULL,!VIDEOMODE_windowed,Movie_Active(),settings_page,record_ui);
+#ifndef ARS_ANDROID
+        studio_capture_ui(UI_CARD);
+#endif
     }
     SDL_RenderPresent(r);
     SDL_SetRenderDrawBlendMode(r,SDL_BLENDMODE_NONE);
@@ -214,6 +238,8 @@ static void studio_overlay(SDL_Renderer *r,int splash,SDL_Texture *logo,Uint64 a
 
 /* No emulation steps occur in this loop. Reconfigure the viewport once
    after dismissal so the menu texture survives a resize. */
+#include "console.h"
+
 static int studio_modal(int splash)
 {
     int resume=!Sound_IsPaused();
@@ -223,6 +249,10 @@ static int studio_modal(int splash)
     int quit=0,done=0,resize=0;
     int first=studio_package() ? STUDIO_DISPLAY : STUDIO_FULLSCREEN;
     int selected=first,toggle_fullscreen=0,armed=0;
+    settings_page=0;
+#ifndef ARS_ANDROID
+    studio_pause_start();
+#endif
     studio_overlay(r,splash,logo,0,selected,armed);
     uint64_t start=studio_ms();
     while (!done) {
@@ -235,18 +265,32 @@ static int studio_modal(int splash)
             if (e.type!=SDL_KEYDOWN || e.key.repeat) continue;
             SDL_Keycode key=e.key.keysym.sym;
             if (studio_chord(&e.key)) { menu_requested=splash; done=1; }
+            else if (settings_page && (key==SDLK_ESCAPE || key==SDLK_LEFT ||
+                     (selected==1 && (key==SDLK_RETURN || key==SDLK_KP_ENTER)))) {
+                settings_page--;
+                selected=settings_page ? 0 : STUDIO_SETTINGS;
+            }
             else if (key==SDLK_ESCAPE || (splash && key==SDLK_SPACE)) done=1;
             else if (key==SDLK_r && (e.key.keysym.mod&KMOD_CTRL)) {
                 if (splash) armed=!armed;
                 else { studio_record(); done=1; }
             }
             else if (!splash && (key==SDLK_UP || key==SDLK_DOWN)) {
+                if (settings_page) { selected=1-selected; continue; }
                 selected+=key==SDLK_UP ? -1 : 1;
                 if (selected<first) selected=STUDIO_ROWS-1;
                 if (selected>=STUDIO_ROWS) selected=first;
             }
             else if (key==SDLK_RETURN || key==SDLK_KP_ENTER) {
                 if (splash) done=1;
+                else if (settings_page==2) {
+                    record_ui=!record_ui;
+                    studio_save("ARS_PREF_OVERLAYS",record_ui ? "on" : "off");
+                }
+                else if (settings_page==1 || selected==STUDIO_SETTINGS) {
+                    settings_page++;
+                    selected=0;
+                }
                 else if (selected==STUDIO_RECORD) { studio_record(); done=1; }
                 else if (selected==STUDIO_QUIT) quit=done=1;
                 else if (selected==STUDIO_FULLSCREEN) toggle_fullscreen=done=1;
@@ -280,6 +324,7 @@ static int studio_modal(int splash)
 int A2_Splash(void)
 {
     if (!studio_live || !SDL_VIDEO_renderer) return 1;
+    record_ui=getenv("ARS_RECORD_UI")!=NULL;
     if (studio_package() && getenv("ARS_START_8BIT")) studio_view.intent=WANT_ORIGINAL;
     return studio_modal(1);
 }
@@ -288,5 +333,8 @@ int A2_Menu(void)
 {
     if (!menu_requested || !studio_presented) return 1;
     menu_requested=0;
+#ifndef ARS_ANDROID
+    if (console_requested) return console_modal();
+#endif
     return studio_modal(0);
 }
