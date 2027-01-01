@@ -1,4 +1,6 @@
-# Proof of concept — Remaking H.E.R.O.
+# Proof of concept — Artwork for H.E.R.O.
+
+**You must provide your own ROM.** No game ROM is included.
 
 The first room poses a small rendering puzzle. The rescuer drops through a shaft, lands on a ledge and approaches a wall. A new cave painting can show the shaft and the rocks, but the wall must disappear exactly when the game destroys it. The rescuer must also pass in front of the wall without leaving a rectangular patch behind.
 
@@ -9,6 +11,8 @@ A800 Remake Studio lets the original 6502 program decide what happens. The host 
 | Original 8-bit graphics | Enhanced with ANTIC-II |
 | --- | --- |
 | [![Original game at the first mine entrance](media/original.png)](media/original.png) | [![Enhanced mine with the rescuer entering from above](media/enhanced.png)](media/enhanced.png) |
+
+*Original screenshots from H.E.R.O. (© Activision) are shown solely for demonstration and technical comparison.*
 
 Both images come from the same emulated frame. The original uses nearest-neighbor enlargement for a fair comparison. Follow either image to inspect the rotor, the breakable wall and the unchanged status panel.
 

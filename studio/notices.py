@@ -49,9 +49,9 @@ def build(platform, dest):
     info = {
         'version': version, 'build': number, 'author': AUTHOR,
         'motto': 'The games you remember. The way you imagined them.',
-        'about': 'The original game runs on an emulated 6502. A800 Remake Studio observes its graphics and memory, then draws replacement artwork while the original program controls the action.\n\nAn independent project with no official affiliation with Atari. Distributed under GNU GPL 3.0, without warranty.',
+        'about': 'The original game runs on an emulated 6502. A800 Remake Studio observes its graphics and memory, then draws replacement artwork while the original program controls the action.\n\nYou must provide your own ROM. No game ROM is included.\n\nAn independent project with no official affiliation with Atari. Distributed under GNU GPL 3.0, without warranty.',
         'credits': f'Created by {AUTHOR}\n\nDesign, engineering and artwork\n{AUTHOR}\n\nEmulator and firmware\nThanks to the Atari800 development team and to Avery Lee for the Altirra replacement firmware. See the component notices for individual credits.\n\nFounding Sponsors\nThank you for supporting development. The public roll is maintained in the Sponsors Hall of Fame.\n\nSpecial Greetings\nTo everyone who saw an entire world in a handful of pixels. Greetings from the 6502!',
-        'artwork': f'Replacement artwork for H.E.R.O. supplied by {AUTHOR}. See each package for its own credits and any separate artwork terms. The original game and trademarks belong to their respective owners. Game cartridges are not included.',
+        'artwork': f'Built-in artwork by {AUTHOR}. See each artwork package for credits and license terms. The original games and trademarks belong to their respective owners. You must provide your own ROM. No game ROM is included.',
         'components': [{'title': title, 'file': name} for title, name in components],
         'repo': REPO, 'support': 'https://github.com/sponsors/pkroliszewski/',
         'hall': REPO + '/blob/main/SPONSORS.md',

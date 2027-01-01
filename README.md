@@ -15,10 +15,14 @@
 | --- | --- |
 | [![Original H.E.R.O. mine entrance](examples/hero/media/original.png)](examples/hero/media/original.png) | [![Enhanced mine entrance at the same instant](examples/hero/media/enhanced.png)](examples/hero/media/enhanced.png) |
 
-Atari800 runs the original 6502 game code, which still controls movement, timing and collisions. A800 Remake Studio reads the game’s memory and graphics data to identify the room, terrain and sprites. ANTIC-II draws replacement artwork at four times the original width and height, as shown in [H.E.R.O.](examples/hero/README.md) with artwork by **pkroliszewski**.
+*Original screenshots from H.E.R.O. (© Activision) are shown solely for demonstration and technical comparison.*
+
+Atari800 runs the original 6502 code, which controls movement, timing and collisions. A800 Remake Studio reads the game’s memory and graphics data to identify the room, terrain and sprites. ANTIC-II renders [Artwork for H.E.R.O.](examples/hero/README.md) by **Przemysław Króliszewski** at four times the original width and height.
+
+**You must provide your own ROM.** No game ROM is included.
 
 <p align="center">
-  <strong><a href="#installation">Install</a> &nbsp;·&nbsp; <a href="#try-hero">Try H.E.R.O.</a> &nbsp;·&nbsp; <a href="#documentation">Documentation</a> &nbsp;·&nbsp; <a href="#troubleshooting">Support</a> &nbsp;·&nbsp; <a href="#contribute">Contribute</a> &nbsp;·&nbsp; <a href="#sponsor">💗 Sponsor</a></strong>
+  <strong><a href="#installation">Install</a> &nbsp;·&nbsp; <a href="#try-hero">Artwork for H.E.R.O.</a> &nbsp;·&nbsp; <a href="#documentation">Documentation</a> &nbsp;·&nbsp; <a href="#troubleshooting">Support</a> &nbsp;·&nbsp; <a href="#contribute">Contribute</a> &nbsp;·&nbsp; <a href="#sponsor">💗 Sponsor</a></strong>
 </p>
 
 <a id="sponsor"></a>
@@ -40,7 +44,7 @@ Atari800 runs the original 6502 game code, which still controls movement, timing
 
 ## Installation
 
-The [portable player preview](docs/portable.md) adds a macOS DMG, an experimental ARM64 Android APK and a shared `.a8rs` format. Build locally, scan your ROM folder, then choose a game. Both players include the H.E.R.O. artwork package. Supply your own matching cartridge image.
+The [portable player preview](docs/portable.md) adds a macOS DMG, an experimental ARM64 Android APK and a shared `.a8rs` format. Build locally, scan your ROM folder and choose an artwork package. **You must provide your own ROM.** No game ROM is included.
 
 The **0.2.6 Developer Preview** builds from source on **macOS with Apple Silicon**. It runs from the cloned folder. The build writes executables to `build/`, so you can keep the installation in your home directory.
 
@@ -82,15 +86,15 @@ python3 -B tests/probe.py
 
 This headless test generates a small 6502 program and a graphics package. Look for `PASS native without packages, identical original, scene replay`. To repeat the entire build and test in a disposable directory, run `python3 -B tests/acceptance.py`.
 
-Choose [H.E.R.O.](#try-hero) if you have the corresponding cartridge image, or [run the technical demo](#run-the-built-in-demo-without-a-game-rom) without one.
+Choose [Artwork for H.E.R.O.](#try-hero) if you have the corresponding cartridge image, or [run the technical demo](#run-the-built-in-demo-without-a-game-rom) without one.
 
 <a id="try-hero"></a>
 
-## Proof of concept — Remaking H.E.R.O.
+## Proof of concept — Artwork for H.E.R.O.
 
 [Read the full case study](examples/hero/README.md) to see how room detection, destructible walls and Player/Missile animation work together.
 
-Use your own **16 KiB** H.E.R.O. cartridge image that you are authorized to use. The game ROM is excluded from Git. Create a local directory first.
+This artwork requires a matching **16 KiB** cartridge image that you are authorized to use. The game ROM is excluded from Git. Create a local directory first.
 
 ```bash
 mkdir -p local
@@ -127,7 +131,7 @@ python3 -B studio/run.py --games build/demo/games --rom build/demo/probe.rom -xl
 
 You should see a teal square and a second square alternating between two colors. The probe demonstrates RAM and CPU observations, layer order and animation. On subsequent launches, run just the second command.
 
-You can also validate the H.E.R.O. graphics package without a cartridge. This checks the package and artwork without starting the game.
+You can also validate the artwork package without a cartridge.
 
 ```bash
 python3 -B studio/run.py --package examples/hero --check
@@ -153,7 +157,7 @@ A matching package supplies its cartridge type. For a raw image without a packag
 
 The Studio logo appears once before emulation starts. Press **Enter**, **Space** or **Esc** to skip it. The game starts in **Original 8-bit**. Use the game's normal START control. Studio never presses START for you.
 
-With **Enhanced** selected (the default), as soon as the first complete game scene is ready, a two-second transition gradually reveals **A800RS Enhanced** from left to right while play and sound continue. If evidence is missing, the current Atari picture stays visible. In H.E.R.O. the opening demo already shows the mine, so the transition can begin before START. After the reveal, the graphics package handles room changes and resets. Studio keeps your selected view until you switch it.
+With **Enhanced** selected (the default), as soon as the first complete game scene is ready, a two-second transition gradually reveals **A800RS Enhanced** from left to right while play and sound continue. If evidence is missing, the current Atari picture stays visible. In the mine example, the opening demo already shows the mine, so the transition can begin before START. After the reveal, the graphics package handles room changes and resets. Studio keeps your selected view until you switch it.
 
 Press **Ctrl+Shift+F1** for the Studio menu. On a Mac with media keys, hold **Fn** as well. The menu pauses play and sound. Use **↑ / ↓** to select a row and **Enter** to apply it and leave the menu. **Esc** or the same shortcut resumes play without changes.
 
@@ -247,7 +251,7 @@ The launcher selects an ARS1 package by the SHA-256 digest of the cartridge. A p
 - **scene4** supports character maps, neighborhood rules, palette variants, animated textures and Player/Missile atlases. Package authors identify the relevant memory locations and masks.
 - **bands4** contains specialized terrain and lighting logic from the first prototype. It still assumes a particular screen layout.
 
-The public release includes the CLI, source code, synthetic examples and the H.E.R.O. graphics package. Game ROMs stay local. The [web IDE](docs/ide.md) and [diagnostics API](docs/diagnostics-api.md) are proposals. No AI service is required.
+The public release includes the CLI, source code, synthetic examples and the artwork package. Game ROMs stay local. The [web IDE](docs/ide.md) and [diagnostics API](docs/diagnostics-api.md) are proposals. No AI service is required.
 
 ## Documentation
 
@@ -255,7 +259,7 @@ The public release includes the CLI, source code, synthetic examples and the H.E
 | --- | --- |
 | Create a graphics package | [Authoring guide](USER.AGENTS.md) and [layer reference](docs/scene4.md) |
 | Build the macOS DMG or Android APK | [Portable players and the A8RS format](docs/portable.md) |
-| Try an example | [H.E.R.O. case study](examples/hero/README.md) and [6502 probe](examples/probe/README.md) |
+| Try an example | [Artwork for H.E.R.O.](examples/hero/README.md) and [6502 probe](examples/probe/README.md) |
 | Follow development | [IDE roadmap](docs/ide.md) and [changelog](CHANGELOG.md) |
 | Capture and replay a frame | [Developer guide](docs/getting-started.md) |
 | Trace a rendered frame | [Architecture](docs/architecture.md) and [prototype notes](docs/prototype.md) |

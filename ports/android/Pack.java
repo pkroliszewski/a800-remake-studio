@@ -7,7 +7,7 @@ import org.json.*;
 
 final class Pack {
     static final int LIMIT = 128 << 20;
-    final String title, hash, id, details;
+    final String title, artworkTitle, hash, id, details;
     final File file;
     final Map<String,String> env = new HashMap<>();
     final ArrayList<String> args = new ArrayList<>();
@@ -71,7 +71,11 @@ final class Pack {
             id = m.getString("id");
             title = m.getString("title");
             hash = m.getString("sha256");
-            details = notes(m.has("metadata") ? m.getJSONObject("metadata") : null)
+            JSONObject metadata = m.has("metadata") ? m.getJSONObject("metadata") : null;
+            JSONObject original = metadata == null ? null : metadata.optJSONObject("originalGame");
+            String name = original == null ? "" : original.optString("title", "").trim();
+            artworkTitle = "Artwork for " + (name.isEmpty() ? title : name);
+            details = "You must provide your own ROM. No game ROM is included.\n\n" + notes(metadata)
                 +"\n\nRenderer · "+m.getString("renderer")+"\nCartridge SHA-256\n"+hash;
             require(m.length()==(m.has("metadata")?8:7) && id.matches("[a-z0-9][a-z0-9._-]{0,63}") &&
                 hash.matches("[a-f0-9]{64}") && !title.trim().isEmpty() && title.length()<=192);

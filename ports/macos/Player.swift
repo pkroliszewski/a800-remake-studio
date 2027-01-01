@@ -23,9 +23,13 @@ func require(_ condition: Bool) throws {
 }
 struct Pack: Decodable {
     let metadata: PackageNotes?
+    var artworkTitle: String {
+        let name = metadata?.originalGame?.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return "Artwork for " + (name.isEmpty ? title : name)
+    }
     var details: String {
         let notes = metadata?.text ?? "No credits supplied with this package."
-        return notes + "\n\nRenderer · " + renderer + "\nCartridge SHA-256\n" + sha256
+        return "You must provide your own ROM. No game ROM is included.\n\n" + notes + "\n\nRenderer · " + renderer + "\nCartridge SHA-256\n" + sha256
     }
     struct Part: Decodable { let slot,sha256:String; let size:Int }
     let id,title,renderer,sha256:String

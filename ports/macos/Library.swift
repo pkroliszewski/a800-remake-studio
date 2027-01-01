@@ -60,11 +60,11 @@ struct Library: View {
             do {
                 let m=try Pack.read(url)
                 if bundledCopy(of: url) {
-                    status = m.title + " is already built in."
+                    status = m.artworkTitle + " is already built in."
                     return
                 }
                 try Data(contentsOf:url).write(to:library.appendingPathComponent(m.id+".a8rs"),options:.atomic)
-                status="Imported "+m.title
+                status="Imported "+m.artworkTitle
                 reload()
             } catch { status=error.localizedDescription }
             return
@@ -138,25 +138,28 @@ struct Library: View {
                     let found = !path.isEmpty && fm.fileExists(atPath:path)
                     HStack {
                         VStack(alignment:.leading,spacing:6) {
-                            Text(game.title).font(.title3.bold())
+                            Text(game.artworkTitle).font(.title3.bold())
+                            if game.artworkTitle != "Artwork for " + game.title {
+                                Text(game.title).font(.caption)
+                            }
                             Text(isImport(file) ? "Imported" : "Built-in")
                                 .font(.caption.weight(.medium)).foregroundStyle(.teal)
-                            Text(found ? URL(fileURLWithPath:path).lastPathComponent : "Cartridge required")
+                            Text(found ? URL(fileURLWithPath:path).lastPathComponent : "You must provide your own ROM.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                         if isImport(file) {
-                            Button(role: .destructive) { confirmRemoval(file, title: game.title) } label: {
+                            Button(role: .destructive) { confirmRemoval(file, title: game.artworkTitle) } label: {
                                 Image(systemName: "trash")
                             }
                             .help("Remove imported package")
-                            .accessibilityLabel("Remove imported copy of " + game.title)
+                            .accessibilityLabel("Remove imported copy of " + game.artworkTitle)
                         }
                         Button { details=i } label: { Image(systemName:"info.circle") }
                             .help("Package information")
                             .popover(isPresented:Binding(get:{ details==i },set:{ if !$0 { details=nil } })) {
                                 ScrollView {
-                                    Text(game.title).font(.headline)
+                                    Text(game.artworkTitle).font(.headline)
                                     Text(verbatim:game.details).textSelection(.enabled)
                                         .frame(maxWidth:.infinity,alignment:.leading).padding()
                                 }.padding().frame(width:350,height:320)
@@ -199,7 +202,7 @@ struct Library: View {
                     let child=try Pack.launch(file,rom:rom,verify:true)
                     child.waitUntilExit()
                     try require(child.terminationStatus==0)
-                    print("Verified",m.title)
+                    print("Verified",m.artworkTitle)
                 }
                 exit(0)
             } catch { print(error); exit(1) }

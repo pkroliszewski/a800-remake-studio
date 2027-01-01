@@ -65,12 +65,12 @@ public class Library extends Activity {
     private void confirmRemoval(Pack game) {
         if (busy || !imported(game)) return;
         new AlertDialog.Builder(this)
-            .setTitle("Remove imported copy of “"+game.title+"”?")
+            .setTitle("Remove imported copy of “"+game.artworkTitle+"”?")
             .setMessage("Only the imported package in this app will be removed. Your ROM, original download and any built-in copy will stay in place.")
             .setNegativeButton("Cancel",null)
             .setPositiveButton("Remove",(dialog,which) -> {
                 if (busy || !imported(game)) return;
-                render(game.file.delete() ? "Removed imported copy of "+game.title : "Could not remove package.");
+                render(game.file.delete() ? "Removed imported copy of "+game.artworkTitle : "Could not remove package.");
             }).show();
     }
 
@@ -84,6 +84,9 @@ public class Library extends Activity {
         status.setText("A800 RS  "+version+"   /   "+message);
         status.setPadding(0,32,0,32);
         panel.addView(status);
+        TextView requirement = new TextView(this);
+        requirement.setText("You must provide your own ROM.");
+        panel.addView(requirement);
         games.clear();
         for (File file : getFilesDir().listFiles()) {
             // A previous APK may have unpacked packages no longer shipped.
@@ -93,12 +96,13 @@ public class Library extends Activity {
                 Pack game = new Pack(file,null);
                 games.add(game);
                 TextView source = new TextView(this);
-                source.setText(imported(game) ? "Imported" : "Built-in");
+                String origin = imported(game) ? "Imported" : "Built-in";
+                source.setText(game.artworkTitle.equals("Artwork for " + game.title) ? origin : origin + " · " + game.title);
                 source.setTextColor(0xff63e2d4);
                 source.setPadding(12,20,0,0);
                 panel.addView(source);
                 boolean ready = rom(game).isFile();
-                Button play = button(game.title+(ready?"   ·   Play":"   ·   Select ROM"),v -> {
+                Button play = button(game.artworkTitle+(ready?"   ·   Play":"   ·   Select ROM"),v -> {
                     if (ready) work(() -> {
                         Pack p = new Pack(file,getCacheDir());
                         Intent i = new Intent(this,GameActivity.class);
@@ -116,13 +120,13 @@ public class Library extends Activity {
                 Button details = new Button(this);
                 details.setText("Info");
                 details.setAllCaps(false);
-                details.setContentDescription("Info · "+game.title);
-                details.setOnClickListener(v -> information.page(game.title,game.details,null,null));
+                details.setContentDescription("Info · "+game.artworkTitle);
+                details.setOnClickListener(v -> information.page(game.artworkTitle,game.details,null,null));
                 row.addView(details);
                 if (imported(game)) {
                     ImageButton remove = new ImageButton(this);
                     remove.setImageResource(android.R.drawable.ic_menu_delete);
-                    remove.setContentDescription("Remove imported copy of "+game.title);
+                    remove.setContentDescription("Remove imported copy of "+game.artworkTitle);
                     remove.setOnClickListener(v -> confirmRemoval(game));
                     row.addView(remove,new LinearLayout.LayoutParams(-2,-1));
                 }
@@ -202,7 +206,7 @@ public class Library extends Activity {
                 }
                 for (Pack game:games)
                     if (!imported(game) && game.file.length()==tmp.length() && hash.equals(Pack.digest(game.file)))
-                        throw new BuiltIn(game.title);
+                        throw new BuiltIn(game.artworkTitle);
                 Pack p=new Pack(tmp,getCacheDir());
                 return tmp.renameTo(new File(getFilesDir(),"external-"+p.id+".a8rs"));
             }

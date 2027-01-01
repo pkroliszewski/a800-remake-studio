@@ -4,6 +4,8 @@ The developer tools compile an ARS1 source directory into a single data file. Pl
 
 ## Play
 
+**You must provide your own ROM.** No game ROM is included. The library displays **Artwork for** followed by the game name from `metadata.originalGame.title`. For packages without that field, it uses the package title.
+
 On macOS 14 or newer on Apple Silicon, open the locally built DMG, drag A800 Remake Studio to Applications and launch it. Select **Scan ROM folder**. Studio searches subfolders for raw cartridge bytes and remembers matching paths. Rescan after moving files. Settings use the existing Studio profile in Application Support. Recordings go to `~/Movies/A800 Remake Studio/recordings`.
 
 On Android ARM64, install the locally signed APK and select a cartridge or a folder through the system picker. Choose a dedicated ROM subfolder. The app keeps copies of matching files in its private storage. Use **Start**, the directional pad and **Fire** to play. **View** switches display modes and **Exit** returns to the library. This prototype does not implement desktop menus or MP4 recording.
@@ -41,7 +43,7 @@ Use the Apple Silicon toolchain, Swift 5.10, Homebrew SDL2-compat and SDL3, libp
 
 ### Android
 
-The tested build host is Apple Silicon with Android Studio's JDK, SDK platform 35, build tools 35.0.1, NDK 28.0.12916984 and CMake 3.22.1. Set ANDROID_HOME and JAVA_HOME for nonstandard installations. Run `ports/android/build.sh` to produce `dist/A800RS-arm64.apk`. The first build downloads pinned SDL2 and libpng source archives. To build offline, place matching archives in `build/deps/sdl.tar.gz` and `build/deps/png.tar.xz`. Keep the local test keystore under build/android for reinstalling over earlier local builds. Never use this debug key for publication. The declared minimum API is 26. The emulator test target is API 35.
+The tested build host is Apple Silicon with Android Studio's JDK, SDK platform 35, build tools 35.0.1, NDK 28.0.12916984 and CMake 3.22.1. Set ANDROID_HOME and JAVA_HOME for nonstandard installations. On a clean checkout, run `python3 -B adapters/atari800/bootstrap.py` first to build the host validation tools. Run `ports/android/build.sh` to produce `dist/A800RS-arm64.apk`. The first build downloads pinned SDL2 and libpng source archives. To build offline, place matching archives in `build/deps/sdl.tar.gz` and `build/deps/png.tar.xz`. Keep the local test keystore under build/android for reinstalling over earlier local builds. Never use this debug key for publication. The declared minimum API is 26. The emulator test target is API 35.
 
 ## Wire format
 
